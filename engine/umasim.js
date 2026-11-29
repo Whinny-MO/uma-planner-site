@@ -43,6 +43,7 @@
   const STYLE_NAMES = ["逃げ", "先行", "差し", "追込"];
   // 掛かり：発動率（賢さ）と、3秒ごと55%で解除・最大12秒の持続の期待値
   // 位置取りの目安：脚質の並び（逃げ→先行→差し→追込）で、自分が何番手あたりにいるかを幅で持つ
+  const TRACK_ID = { "111": 10101, "112": 10201, "113": 10103, "114": 10104, "115": 10105, "116": 10202, "117": 10203 };
   const DEFAULT_OTHERS = { 逃げ: 2, 先行: 3, 差し: 2, 追込: 1 };
   // リード確保（区間11〜15）：KuromiAK「Race Mechanics」記載の係数。1回あたりの消費の基準値は式が非公開のため設定値（secureLeadBase）
   const SL_STYLE_HP = [1.0, 0.8, 0.8, 0];
@@ -189,7 +190,8 @@
     const phaseIv = [[0, D / 6], [D / 6, (D * 2) / 3], [(D * 2) / 3, (D * 5) / 6], [(D * 5) / 6, D]];
     const ups = (course.slopes || []).filter((s) => s.grade > 0).map((s) => [s.start, s.end, s.grade]);
     const downs = (course.slopes || []).filter((s) => s.grade < 0).map((s) => [s.start, s.end, s.grade]);
-    const trackId = course.trackId || (course.id ? 10000 + Math.floor((Number(course.id) % 10000) / 100) : 0);
+    // レース場の番号（スキル条件の track_id）。コースIDの上3桁から引く。地方・海外は番号の振り方が違う（大井 10101、ロンシャン 10201 など）
+    const trackId = course.trackId || (course.id ? (TRACK_ID[String(course.id).slice(0, 3)] || 10000 + Math.floor((Number(course.id) % 10000) / 100)) : 0);
     return {
       D, style, stats, courseMod, apt: Object.assign({ dist: "A", surf: "A", style: "A" }, uma.apt || {}),
       field: input.field || null, mood: uma.mood || "絶好調",
