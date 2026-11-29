@@ -2016,14 +2016,16 @@ function renderSheet(p){
   $("#sheet").querySelectorAll("[data-lgalt]").forEach(b=>b.addEventListener("click",()=>{st.lineage.alt=+b.dataset.lgalt;persist();renderSheet(p)}));
   const icA=$("#icAdd");if(icA)icA.addEventListener("click",()=>{
     const items=p.inhAll.filter(u=>!st.inhCmp.includes(u.s.id)).map(u=>({u,search:`${u.s.name}${u.x.name}${u.x.title}${u.x.nickname||""}`}));
-    openPicker({title:"比べる継承固有",items,placeholder:"スキル名・ウマ娘の名前で検索",render:it=>`${pxChara(it.u.x,true)}<span style="flex:1"><span class="t">${esc(it.u.x.title)} ${esc(it.u.x.name)}</span><span class="n">${esc(it.u.s.name)}</span></span><b style="white-space:nowrap">${it.u.r.ok?it.u.exp.toFixed(2)+"バ身":"発動しない"}</b>`,
+    openPicker({title:"比べる継承固有",items,placeholder:"スキル名・ウマ娘の名前で検索",render:it=>`${pxChara(it.u.x,true)}<span style="flex:1"><span class="t">${esc(it.u.x.title)} ${esc(it.u.x.name)}</span><span class="n">${esc(it.u.s.name)}</span></span>${inhVal(it.u)}`,
       onPick:it=>{if(st.inhCmp.length<3&&!st.inhCmp.includes(it.u.s.id))st.inhCmp.push(it.u.s.id);persist();renderSheet(p)}});
   });
   $("#sheet").querySelectorAll("[data-icdel]").forEach(b=>b.addEventListener("click",()=>{st.inhCmp=st.inhCmp.filter(id=>id!==b.dataset.icdel);persist();renderSheet(p)}));
   const icC=$("#icClear");if(icC)icC.addEventListener("click",()=>{st.inhCmp=[];persist();renderSheet(p)});
+  // 選択画面の数字：リストと同じ「手持ちと合わせて増える分」を大きく、何も足さずに走らせたとき（単独）を小さく
+  const inhVal=u=>!u.r.ok?'<b style="white-space:nowrap">発動しない</b>':`<span style="text-align:right;white-space:nowrap"><b>${(u.mexp??u.exp).toFixed(2)}バ身</b><small style="display:block;color:var(--muted);font-weight:700">${u.mexp==null?"単独の値":Math.abs(u.mexp-u.exp)>=0.005?"単独 "+u.exp.toFixed(2):""}</small></span>`;
   const r3=$("#inhAny");if(r3)r3.addEventListener("click",()=>{
     const items=p.inhAll.map(u=>({u,search:`${u.s.name}${u.x.name}${u.x.title}${u.x.nickname||""}`}));
-    openPicker({title:"継承固有を選ぶ",items,render:it=>`<span style="flex:1"><span class="t">${esc(it.u.x.title)} ${esc(it.u.x.name)}</span><span class="n">${esc(it.u.s.name)}</span></span><b style="white-space:nowrap">${it.u.r.ok?it.u.exp.toFixed(2)+"バ身":"発動しない"}</b>`,
+    openPicker({title:"継承固有を選ぶ",items,placeholder:"スキル名・ウマ娘の名前で検索",render:it=>`<span style="flex:1"><span class="t">${esc(it.u.x.title)} ${esc(it.u.x.name)}</span><span class="n">${esc(it.u.s.name)}</span></span>${inhVal(it.u)}`,
       onPick:it=>{if(!st.inherit.includes(it.u.s.id)){if(st.inherit.length>=6){toast("継承固有は6件までです。先にどれかを外してください");return}st.inherit.push(it.u.s.id)}renderSheet(p)}});
   });
 }
@@ -2173,7 +2175,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=f1ede30102",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=9b3fdd641e",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
