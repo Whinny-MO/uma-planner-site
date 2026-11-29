@@ -69,7 +69,8 @@
   // 前目につけると満たせない「中団・後方にいるとき」系の条件を、狙って満たせる扱いにしないため
   function posRange(ctx) {
     const { N, lo, hi } = ctx.pos;
-    if (ctx.opts.posMode === "style" && ctx.opts.frontStrict && ctx.style <= 1) return { N, lo, hi: lo };
+    // 逃げは1〜2番手（ハナ争いで2番手に控えることもあるため）、先行は範囲の先頭だけ
+    if (ctx.opts.posMode === "style" && ctx.opts.frontStrict && ctx.style <= 1) return { N, lo, hi: ctx.style === 0 ? Math.min(hi, lo + 1) : lo };
     return { N, lo, hi };
   }
   function positionProb(ctx, key, sign, v) {

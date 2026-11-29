@@ -535,7 +535,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
     <div class="card"><div class="card-h"><span class="mk"></span><h2>順位・先頭との差の条件</h2></div><div class="card-b">
       <p class="hint">「2番手以降」「先頭から2バ身以内」「中団」のような順位や位置の条件は、脚質どおりに走って届く範囲なら、狙って満たせるものとして成立扱いにします（初期値）。届かない条件（差しで1番手など）は発動しない扱いです。追い抜き・ブロック・競り合いなど相手次第の条件は、設定に関係なく成立率で割り引きます。</p>
       <div class="seg" id="posSeg"></div>
-      <p class="hint">逃げ・先行は、<b>前目につけたとき</b>（脚質どおりの順位の範囲の先頭）に満たせる条件だけを成立扱いにします（初期値）。前目では満たせない「中団・後方にいるとき」系のスキルを、推奨・構成・因子化の候補に入れないためです。</p>
+      <p class="hint">逃げ・先行は、<b>前目につけたとき</b>に満たせる条件だけを成立扱いにします（初期値）。前目とは、逃げは1〜2番手（ハナ争いで2番手に控えることもあるため）、先行は脚質どおりの順位の範囲の先頭です。前目では満たせない「中団・後方にいるとき」系のスキルを、推奨・構成・因子化の候補に入れないためです。</p>
       <div class="seg" id="frontSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>賢さによるスキル強化</h2></div><div class="card-b">
@@ -579,7 +579,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
   </section>
 </div>
 
-<script src="engine/umasim.js?v=ae8bab5949"></script>
+<script src="engine/umasim.js?v=7f065e08ae"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -2173,7 +2173,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=e45711d304",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=f1ede30102",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
