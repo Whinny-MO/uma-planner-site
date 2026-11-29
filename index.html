@@ -579,7 +579,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
   </section>
 </div>
 
-<script src="engine/umasim.js?v=7f065e08ae"></script>
+<script src="engine/umasim.js?v=18678bd362"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -2175,7 +2175,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=9b3fdd641e",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=d489afc2f5",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);

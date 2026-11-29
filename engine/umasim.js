@@ -109,6 +109,10 @@
   // 順位・先頭との差の条件は、脚質どおりに走って届く範囲にあれば「狙って満たせる」として成立扱いにする（options.posMode = "style"）。
   // 届かない条件（差しで1番手など）は不成立のまま。追い抜き・ブロックなど相手次第の条件は成立率のまま
   const STYLE_KEYS = /^(order|order_rate|distance_diff_top)/;
+  // 追い抜き・競り合い・ブロックなど、いつ起きるか分からない条件：発動位置は範囲内のどこか（ランダム）として扱う（U-tools と同じ）
+  const SITU_TIMING = new Set(["is_overtake", "overtake_target_time", "changeOrderUp", "changeOrderDown", "change_order_up_end_after", "change_order_up_middle",
+    "change_order_up_finalcorner_after", "bashin_diff_infront", "bashin_diff_behind", "near_count", "blocked_front", "blocked_side_continuetime",
+    "blocked_front_continuetime", "is_surrounded", "infront_near_lane_time", "behind_near_lane_time", "is_behind_in", "visiblehorse", "near_infront_count"]);
   function styleFit(ctx, key, pp) {
     if (pp == null || ctx.opts.posMode !== "style" || !STYLE_KEYS.test(key)) return pp;
     return pp > 0 ? 1 : 0;
@@ -242,7 +246,7 @@
         else if (key === "finalCornerOver" && ctx.finalCorner) lim([[ctx.finalCorner[1], D]]);
         else if (key === "notFinalCorner" && ctx.finalCorner) lim(complement([[ctx.finalCorner[0], ctx.finalCorner[1]]], D));
         else if (key === "finalStraight") lim([ctx.lastStraight]);
-        else if (key === "changeOrderUp" || key === "changeOrderDown") { const pp = positionProb(ctx, key, "==", 1); prob *= pp; posKeys.push(key); }
+        else if (key === "changeOrderUp" || key === "changeOrderDown") { const pp = positionProb(ctx, key, "==", 1); prob *= pp; posKeys.push(key); random = true; }
         else if (key === "nobodySameRunningStyle") {
           const f = ctx.field && ctx.field.counts;
           if (f) { if ((f[STYLE_NAMES[ctx.style]] || 0) > 0) return null; } else unknown.push(key);
@@ -380,7 +384,7 @@
           default: {
             const pp = styleFit(ctx, key, positionProb(ctx, key, sign, v));
             if (pp == null) unknown.push(key);
-            else { if (pp <= 0) return null; prob *= pp; posKeys.push(key); }
+            else { if (pp <= 0) return null; prob *= pp; posKeys.push(key); if (SITU_TIMING.has(key)) random = true; }
           }
         }
         if (!region.length) return null;
@@ -436,6 +440,9 @@
       const plan = { pos: r.ft ? Infinity : pos, ftFrac: r.ft ? (r.random ? frac : 0) : null, dur, passive: p.baseTime < 0, effects: (p.effects || []).filter(selfEff), wb: WIT_BOOST_RARITY.has(skill.rarity), random: r.random, unknown: r.unknown, prob: r.prob, posKeys: r.posKeys, alts: [], dep: !!r.dep };
       // 続けて発動する効果（dep）は、同じ種類の効果でも分岐ではなく上乗せなので別に積む
       if (!r.dep && seen.has(sig)) { const main = out.find((x) => x.sig === sig && !x.dep); if (main) main.alts.push(plan); continue; }
+      // 効果の種類が一部重なるパターン（「〜だと速度が上がる、さらに〜なら前に出る」のように、条件を足すと効果が増える版）も分岐。
+      // 片方だけが発動する（両方を足すと同じ速度アップを二重に数えてしまう）
+      if (!r.dep) { const tg = new Set(plan.effects.map((e) => e.target)); const main = out.find((x) => !x.dep && x.effects.some((e) => tg.has(e.target))); if (main) { main.alts.push(plan); continue; } }
       // 「〜だと効果が変わり」「または」と説明されるスキルは、効果の種類が違っても分岐（どれか1つだけ発動）
       if (!r.dep && exclusive) { const main = out.find((x) => !x.dep); if (main) { main.alts.push(plan); continue; } }
       if (r.dep) { out.push(plan); continue; }
