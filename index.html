@@ -2045,7 +2045,7 @@ function renderSheet(p){
       ${spdNote}
     </div>
     ${todoHtml}
-    <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成で見る${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子の準備${warnIn?'<i class="wdot"></i>':""}</button></div>
+    <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子${warnIn?'<i class="wdot"></i>':""}</button></div>
     ${sec("summary","判定サマリー",`<div class="kpis">
       <div class="kpi"><span class="k">スタミナ（持久力温存）</span><span class="v">${ok?"起きない":"−"+Math.round(m.deficit)}</span>
         <span class="d">${stState} ${conserveNote}。掛かり率${(m.rushChance*100).toFixed(1)}%を期待値で反映。${m.costHp>0?`取る予定のスキルの体力消費（${esc(m.costNames.join("・"))}：計 最大体力の${(m.costHp*100).toFixed(1)}%）を含む。`:""}${m.dbSet.gold||m.dbSet.white?`スタミナデバフ（−3%級${m.dbSet.gold}本・−1%級${m.dbSet.white}本）を受ける前提。`:""}<br>${m.dbTol<0?"スタミナデバフに耐える余裕はない":m.dbTol>=12?"スタミナデバフ（−3%級）を12本以上受けても起きない":m.dbTol===0?`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"これ以上":""}1本受けると起きる`:`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"さらに":""}${m.dbTol}本まで受けても起きない（${m.dbTol+1}本目で起きる）`}。${compNote?`位置取りの消費：${compNote}。`:""}${m.deficitRush>0?`<br>掛かりが最大12秒続くと約${Math.round(m.deficitRush)}不足（金回復 約${(m.deficitRush/m.unit).toFixed(1)}個分）`:"<br>掛かりが最大12秒続いても起きない"}</span></div>
@@ -2257,7 +2257,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=17c31a07a6",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=eb12c20a60",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
