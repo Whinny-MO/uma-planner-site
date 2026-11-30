@@ -449,6 +449,20 @@
       seen.add(sig);
       plan.sig = sig;
       out.push(plan);
+      // クールタイムが短いスキル（30秒×距離/1000 など）は、コーナー・直線ごとの発動ポイントで2回目以降も発動しうる。
+      // 発動ポイントは区間ごとに1つ（区間内のランダムな位置）。前回の発動からクールタイム分の距離が空いていれば再発動とする
+      if (ctx.opts.refire !== false && r.random && p.cooldownTime > 0 && r.region.length > 1 && plan.dur > 0) {
+        const cdSec = (p.cooldownTime / 10000) * (ctx.D / 1000);
+        const vEst = 20 - (ctx.D - 2000) / 1000; // 基準速度（m/s）で、クールタイムを距離に直す
+        const cdDist = cdSec * vEst;
+        if (cdDist < ctx.D) {
+          // 区間ごとの発動ポイントを前から順にたどる（1回目は最初の区間、以降はクールタイムが明けた次の区間）
+          const pts = r.region.map(([a, b]) => a + frac * (b - a));
+          const fires = [pts[0]];
+          for (const q of pts.slice(1)) if (q >= fires[fires.length - 1] + cdDist) fires.push(q);
+          if (fires.length > 1) { plan.pos = fires[0]; for (const q of fires.slice(1)) out.push({ ...plan, pos: q, alts: [], refire: true }); }
+        }
+      }
     }
     return out;
   }
