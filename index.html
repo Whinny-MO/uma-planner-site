@@ -356,6 +356,9 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .ftier small{display:block;font-size:10px;font-weight:700;opacity:.9}
 .farm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .gopt .gs{color:var(--muted)}
+.hideEx .ex{display:none!important}
+.exbtn{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:0 12px;cursor:pointer}
+.exbtn[aria-pressed="true"]{background:#fff;color:var(--green-d)}
 .foot{font-size:11.5px;color:var(--muted);border-top:2px dashed var(--line);padding-top:8px;margin:0}
 #exportOut img{border-radius:12px;margin-top:8px;box-shadow:0 2px 0 var(--line)}
 .saved{display:grid;gap:6px}
@@ -367,6 +370,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 <header class="appbar"><div class="in">
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f9a22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/></svg></div>
   <div><h1>ウマ娘 育成プランナー</h1><p>レース条件・ウマ娘・デッキから育成方針を1枚にまとめます</p></div>
+  <button class="exbtn" id="exBtn" type="button" aria-pressed="false" title="説明文の表示・非表示">？ 説明</button>
 </div></header>
 
 <div class="in">
@@ -400,7 +404,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       <p class="hint" id="scenarioHint"></p>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>出走の想定（任意）</h2></div><div class="card-b">
-      <p class="hint">人気・枠番・他のウマ娘の脚質が条件のスキルは、ここを決めると確定で判定します。未定のときは、人気の条件は満たす前提、枠番はくじ引きの確率、他のウマ娘の脚質は期待値を半分にして扱います。脚質構成は「何番手あたりを走るか」の目安にも使います。未定のときは、チャンミは逃げ2・先行3・差し2・追込1の9人立て、LoHは逃げ2・先行4・差し4・追込1の12人立てを想定します。</p>
+      <p class="hint ex">人気・枠番・他のウマ娘の脚質が条件のスキルは、ここを決めると確定で判定します。未定のときは、人気の条件は満たす前提、枠番はくじ引きの確率、他のウマ娘の脚質は期待値を半分にして扱います。脚質構成は「何番手あたりを走るか」の目安にも使います。未定のときは、チャンミは逃げ2・先行3・差し2・追込1の9人立て、LoHは逃げ2・先行4・差し4・追込1の12人立てを想定します。</p>
       <div class="grid2">
         <label class="f">想定人気<select id="fPop"></select></label>
         <label class="f">想定枠番<select id="fPost"></select></label>
@@ -417,7 +421,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
           <label class="f">−3%級（金）<input type="number" id="dbG" min="0" max="12" inputmode="numeric"></label>
           <label class="f">−1%級（白）<input type="number" id="dbW" min="0" max="12" inputmode="numeric"></label>
         </div>
-        <p class="hint">自分が受ける本数です。−3%級は八方にらみ・魅惑のささやき・逃亡禁止令・見惚れるトリックなど、−1%級は鋭い眼光・ささやき・トリック・抜け駆け禁止・スタミナグリード、脚質を狙う○○けん制・○○焦りなどです（けん制・焦りは自分の脚質が対象のものだけ数えます。スタミナイーターは−0.5%なので2本で1本分）。中盤の前半にまとめて受ける前提で、持久力温存とスパートの判定に反映し、あと何本まで耐えられるかを判定サマリーに出します。</p>
+        <p class="hint ex">自分が受ける本数です。−3%級は八方にらみ・魅惑のささやき・逃亡禁止令・見惚れるトリックなど、−1%級は鋭い眼光・ささやき・トリック・抜け駆け禁止・スタミナグリード、脚質を狙う○○けん制・○○焦りなどです（けん制・焦りは自分の脚質が対象のものだけ数えます。スタミナイーターは−0.5%なので2本で1本分）。中盤の前半にまとめて受ける前提で、持久力温存とスパートの判定に反映し、あと何本まで耐えられるかを判定サマリーに出します。</p>
       </div>
     </div></div>
     <div class="btnrow"><button class="btn primary grow" data-go="uma">次へ</button></div>
@@ -433,7 +437,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
         <label class="f">バ場適性（因子込み）<select id="aptSurf"></select></label>
         <label class="f">脚質適性（因子込み）<select id="aptStyle"></select></label>
       </div>
-      <p class="hint">赤因子で適性を上げる予定なら、上げた後の値を選んでください。</p>
+      <p class="hint ex">赤因子で適性を上げる予定なら、上げた後の値を選んでください。</p>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>目標ステータス</h2></div><div class="card-b">
       <div class="stats">
@@ -446,14 +450,14 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       <div class="btnrow"><button type="button" class="btn sm" id="btnCaps">シナリオの上限を入れる</button></div>
       <label class="f">やる気<select id="mood"><option>絶好調</option><option>好調</option><option>普通</option><option>不調</option><option>絶不調</option></select></label>
       <label class="f">スキルに使えるSP（目安）<input type="number" id="spBudget" inputmode="numeric" min="0" step="50"></label>
-      <p class="hint">完成時に想定するステータスです。獲得バ身とスタミナの計算に使います。SPは「おすすめのスキル構成」を予算内で組むのに使います。</p>
+      <p class="hint ex">完成時に想定するステータスです。獲得バ身とスタミナの計算に使います。SPは「おすすめのスキル構成」を予算内で組むのに使います。</p>
     </div></div>
     <div class="btnrow"><button class="btn" data-go="race">戻る</button><button class="btn primary grow" data-go="deck">次へ</button></div>
   </section>
 
   <section class="panel" id="p-deck" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>サポートカード編成</h2></div><div class="card-b">
-      <p class="hint">枠をタップしてカードを選びます。6枠目はフレンド枠です。</p>
+      <p class="hint ex">枠をタップしてカードを選びます。6枠目はフレンド枠です。</p>
       <div class="deck" id="deckSlots"></div>
     </div></div>
     <div class="btnrow"><button class="btn" data-go="uma">戻る</button><button class="btn primary grow" data-go="plan">プランを作成</button></div>
@@ -472,10 +476,10 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
         <button class="btn" id="btnSavePlan">控える</button>
       </div>
       <div class="saved" id="savedList"></div>
-      <p class="hint">控えはこの端末のブラウザにだけ残ります。</p>
+      <p class="hint ex">控えはこの端末のブラウザにだけ残ります。</p>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>プランを共有</h2></div><div class="card-b">
-      <p class="hint">今のプラン（レース条件・育成ウマ娘・ステータス・デッキ・継承固有・イベントの選択）を共有コードにします。受け取った人は、下の欄に貼り付けて開けます。</p>
+      <p class="hint ex">今のプラン（レース条件・育成ウマ娘・ステータス・デッキ・継承固有・イベントの選択）を共有コードにします。受け取った人は、下の欄に貼り付けて開けます。</p>
       <div class="btnrow"><button class="btn primary grow" id="btnShare">共有コードをコピー</button></div>
       <textarea id="shareOut" rows="3" readonly hidden style="width:100%;font:inherit;font-size:12px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--sunk);color:var(--ink)"></textarea>
       <label class="f">共有コードから開く<textarea id="shareIn" rows="3" placeholder="UMAPLAN1:… を貼り付け" style="width:100%;font:inherit;font-size:12px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--sunk);color:var(--ink)"></textarea></label>
@@ -485,7 +489,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 
   <section class="panel" id="p-farm" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>因子周回デッキ</h2></div><div class="card-b">
-      <p class="hint">実際に因子周回で使うデッキを設定すると、プランの「因子化するスキル」のうち、このデッキのカードがヒント（トレーニング・イベント）で持っているスキルを強調表示します。○と◎は同じ系統として扱います。ヒントが出る確率は考慮していません。カードを選ぶとき（フレンド枠も含む）は、ほかの枠で拾えないヒントを多く足せるカードを「おすすめ」として先頭に並べます（プラン作成後）。「取らない」に指定したスキルは、因子化の候補・おすすめの対象から外れます。</p>
+      <p class="hint ex">実際に因子周回で使うデッキを設定すると、プランの「因子化するスキル」のうち、このデッキのカードがヒント（トレーニング・イベント）で持っているスキルを強調表示します。○と◎は同じ系統として扱います。ヒントが出る確率は考慮していません。カードを選ぶとき（フレンド枠も含む）は、ほかの枠で拾えないヒントを多く足せるカードを「おすすめ」として先頭に並べます（プラン作成後）。「取らない」に指定したスキルは、因子化の候補・おすすめの対象から外れます。</p>
       <div class="deck" id="farmSlots"></div>
       <div class="btnrow"><button class="btn grow" type="button" id="farmFromPlan">デッキ案をそのまま入れる</button><button class="btn grow" type="button" id="farmClear">全部外す</button></div>
     </div></div>
@@ -494,7 +498,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 
   <section class="panel" id="p-team" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>チームの因子比較</h2></div><div class="card-b">
-      <p class="hint">同じレースに出す2〜3人で、必要な因子を並べて比べます。レース条件・デッキ・目標ステータス・SPなどは、プランの設定（1人目）をそのまま使います。育成ウマ娘と同じキャラのサポートカードは編成できないため、自動で外して計算します。継承固有は各ウマ娘のおすすめを使います。</p>
+      <p class="hint ex">同じレースに出す2〜3人で、必要な因子を並べて比べます。レース条件・デッキ・目標ステータス・SPなどは、プランの設定（1人目）をそのまま使います。育成ウマ娘と同じキャラのサポートカードは編成できないため、自動で外して計算します。継承固有は各ウマ娘のおすすめを使います。</p>
       <div class="tmem" id="teamMembers"></div>
       <div class="btnrow"><button class="btn grow" type="button" id="teamAdd">ウマ娘を追加（最大3人）</button><button class="btn primary grow" type="button" id="teamRun">比較する</button></div>
     </div></div>
@@ -503,7 +507,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 
   <section class="panel" id="p-verify" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>サポカ検証</h2></div><div class="card-b">
-      <p class="hint">今の編成の1枚を別のカードに差し替えたとき、<b>取れるスキルの面だけ</b>でどちらが良いかを比べます。レース条件・ウマ娘・SP・継承固有はプランと同じです。トレーニング性能（ステータスの伸び）は比べていません。</p>
+      <p class="hint ex">今の編成の1枚を別のカードに差し替えたとき、<b>取れるスキルの面だけ</b>でどちらが良いかを比べます。レース条件・ウマ娘・SP・継承固有はプランと同じです。トレーニング性能（ステータスの伸び）は比べていません。</p>
       <div><p class="lbl">差し替える枠</p><div class="vslots" id="vSlots"></div></div>
       <div><p class="lbl">候補のカード</p><div id="vCand"></div></div>
       <div class="btnrow"><button class="btn primary grow" type="button" id="vRun">比較する</button></div>
@@ -513,49 +517,49 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 
   <section class="panel" id="p-settings" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>判定の基準</h2></div><div class="card-b">
-      <p class="hint">期待バ身（獲得バ身×発動率）で振り分けます。</p>
+      <p class="hint ex">期待バ身（獲得バ身×発動率）で振り分けます。</p>
       <div class="grid2" id="coefInputs"></div>
       <div class="btnrow"><button class="btn" id="btnResetS">初期値に戻す</button></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>位置取りによる体力消費</h2></div><div class="card-b">
-      <p class="hint">位置取り争い（逃げ同士、150m地点から根性で決まる時間、消費1.4倍）は公開資料の式で計算します。リード確保（区間11〜15、2秒ごとに20%で発動）は、脚質係数（逃げ1.0・先行0.8・差し0.8）と距離係数を掛けますが、1回あたりの消費の基準値は式が公開されていないため、下の値を仮に使います。ポジションキープなどそのほかの位置取りの消費は、序盤〜中盤の消費に脚質ごとの割合で上乗せします。初期値（基準値35・上乗せ17%）は、神ゲー攻略の2026年7月チャンミ（中山3600m）の目標値（スタミナ1700で、先行は金回復2個＋白回復2個、追込は金回復1個＋白回復3個）に合うように合わせた仮の値です。</p>
+      <p class="hint ex">位置取り争い（逃げ同士、150m地点から根性で決まる時間、消費1.4倍）は公開資料の式で計算します。リード確保（区間11〜15、2秒ごとに20%で発動）は、脚質係数（逃げ1.0・先行0.8・差し0.8）と距離係数を掛けますが、1回あたりの消費の基準値は式が公開されていないため、下の値を仮に使います。ポジションキープなどそのほかの位置取りの消費は、序盤〜中盤の消費に脚質ごとの割合で上乗せします。初期値（基準値35・上乗せ17%）は、神ゲー攻略の2026年7月チャンミ（中山3600m）の目標値（スタミナ1700で、先行は金回復2個＋白回復2個、追込は金回復1個＋白回復3個）に合うように合わせた仮の値です。</p>
       <div class="grid2">
         <label class="f">リード確保1回の消費の基準値（仮）<input type="number" step="1" min="0" id="slBase"></label>
       </div>
       <div class="grid2" id="posExtraInputs"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>持久力温存の安全マージン</h2></div><div class="card-b">
-      <p class="hint">オンにすると、温存を避けるのに必要な体力を「完走に要る体力×1.04×1.05」で判定します（ウマ娘スタミナ計算機βの通常モードと同じ考え方）。オフは×1.0375（資料の範囲の中央値）です。</p>
+      <p class="hint ex">オンにすると、温存を避けるのに必要な体力を「完走に要る体力×1.04×1.05」で判定します（ウマ娘スタミナ計算機βの通常モードと同じ考え方）。オフは×1.0375（資料の範囲の中央値）です。</p>
       <div class="seg" id="safeSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>継承進化</h2></div><div class="card-b">
-      <p class="hint">ステイゴールド・エピファネイア・ラインクラフトなど一部のウマ娘は、自分で所持していて直親（親）にすると、継承固有が強化版に進化します（祖父母やフレンドから借りた因子では進化しません）。使う設定では、継承固有の候補を進化後の効果で評価し「継承進化」と表示します。</p>
+      <p class="hint ex">ステイゴールド・エピファネイア・ラインクラフトなど一部のウマ娘は、自分で所持していて直親（親）にすると、継承固有が強化版に進化します（祖父母やフレンドから借りた因子では進化しません）。使う設定では、継承固有の候補を進化後の効果で評価し「継承進化」と表示します。</p>
       <div class="seg" id="evoSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>順位・先頭との差の条件</h2></div><div class="card-b">
-      <p class="hint">「2番手以降」「先頭から2バ身以内」「中団」のような順位や位置の条件は、脚質どおりに走って届く範囲なら、狙って満たせるものとして成立扱いにします（初期値）。届かない条件（差しで1番手など）は発動しない扱いです。追い抜き・ブロック・競り合いなど相手次第の条件は、設定に関係なく成立率で割り引きます。</p>
+      <p class="hint ex">「2番手以降」「先頭から2バ身以内」「中団」のような順位や位置の条件は、脚質どおりに走って届く範囲なら、狙って満たせるものとして成立扱いにします（初期値）。届かない条件（差しで1番手など）は発動しない扱いです。追い抜き・ブロック・競り合いなど相手次第の条件は、設定に関係なく成立率で割り引きます。</p>
       <div class="seg" id="posSeg"></div>
-      <p class="hint">逃げ・先行は、<b>前目につけたとき</b>に満たせる条件だけを成立扱いにします（初期値）。前目とは、逃げは1〜2番手（ハナ争いで2番手に控えることもあるため）、先行は脚質どおりの順位の範囲の先頭です。前目では満たせない「中団・後方にいるとき」系のスキルを、推奨・構成・因子化の候補に入れないためです。</p>
+      <p class="hint ex">逃げ・先行は、<b>前目につけたとき</b>に満たせる条件だけを成立扱いにします（初期値）。前目とは、逃げは1〜2番手（ハナ争いで2番手に控えることもあるため）、先行は脚質どおりの順位の範囲の先頭です。前目では満たせない「中団・後方にいるとき」系のスキルを、推奨・構成・因子化の候補に入れないためです。</p>
       <div class="seg" id="frontSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>賢さによるスキル強化</h2></div><div class="card-b">
-      <p class="hint">賢さが1200を超えると、固有・金・進化スキルの「速度を上げる」「前に出る」効果が賢さに応じて大きくなります（白スキル、加速・回復は対象外）。正確な計算式は公開されていないため、有志の解析の平均値をもとにした推定値で計算します（賢さ1400で約1.04倍、1600で約1.17倍、1600を超えると伸びは緩やか）。</p>
+      <p class="hint ex">賢さが1200を超えると、固有・金・進化スキルの「速度を上げる」「前に出る」効果が賢さに応じて大きくなります（白スキル、加速・回復は対象外）。正確な計算式は公開されていないため、有志の解析の平均値をもとにした推定値で計算します（賢さ1400で約1.04倍、1600で約1.17倍、1600を超えると伸びは緩やか）。</p>
       <div class="seg" id="witSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>2回発動するスキル</h2></div><div class="card-b">
-      <p class="hint">弧線のプロフェッサー・コーナー巧者○など「どこかのコーナー」で発動し、クールタイムが短いスキル（基準30秒×距離/1000）は、レース前にコーナーへ最大4か所の発動ポイントが置かれるため、長いレースでは2回発動することがあります。反映すると、この配置をランダムに試して平均します。U-toolsは1回だけで計算しているため、反映しないほうがU-toolsの値に近くなります。</p>
+      <p class="hint ex">弧線のプロフェッサー・コーナー巧者○など「どこかのコーナー」で発動し、クールタイムが短いスキル（基準30秒×距離/1000）は、レース前にコーナーへ最大4か所の発動ポイントが置かれるため、長いレースでは2回発動することがあります。反映すると、この配置をランダムに試して平均します。U-toolsは1回だけで計算しているため、反映しないほうがU-toolsの値に近くなります。</p>
       <div class="seg" id="refireSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>抽選で発動するスキル</h2></div><div class="card-b">
-      <p class="hint">「ごくまれに」発動するスキル（やまっけ・ラッキーセブンなど、抽選の確率が50%未満のもの）は、期待値では少し得でも、多くのレースで何も起きません。外す設定では、おすすめのスキル構成と因子化の候補に入れません（スキル判定の一覧には期待値のまま表示します）。</p>
+      <p class="hint ex">「ごくまれに」発動するスキル（やまっけ・ラッキーセブンなど、抽選の確率が50%未満のもの）は、期待値では少し得でも、多くのレースで何も起きません。外す設定では、おすすめのスキル構成と因子化の候補に入れません（スキル判定の一覧には期待値のまま表示します）。</p>
       <div class="seg" id="lotSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>ランダム位置の加速</h2></div><div class="card-b">
-      <p class="hint">コーナー・直線などでランダムに発動する加速は、終盤のよい位置で出たときだけ大きく効きます。控えめにすると、平均ではなく下位25%の結果で評価し、終盤の加速の判定でも手持ちに数えません。</p>
+      <p class="hint ex">コーナー・直線などでランダムに発動する加速は、終盤のよい位置で出たときだけ大きく効きます。控えめにすると、平均ではなく下位25%の結果で評価し、終盤の加速の判定でも手持ちに数えません。</p>
       <div class="seg" id="randSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>SPの見積もり</h2></div><div class="card-b">
-      <p class="hint">スキルの必要SPは、ヒントLvに応じて割り引きます（Lv1〜5で10%・20%・30%・35%・40%、さらに勉強家で4%・切れ者で10%。勉強家と切れ者は重複しません）。実際のヒントLvは育成次第なので、想定のLvを決めてください。サポカのイベントで取る金スキルは、イベントで得られるLvを使います。初期値は白スキルがLv5（最大）、金スキルがLv1です。</p>
+      <p class="hint ex">スキルの必要SPは、ヒントLvに応じて割り引きます（Lv1〜5で10%・20%・30%・35%・40%、さらに勉強家で4%・切れ者で10%。勉強家と切れ者は重複しません）。実際のヒントLvは育成次第なので、想定のLvを決めてください。サポカのイベントで取る金スキルは、イベントで得られるLvを使います。初期値は白スキルがLv5（最大）、金スキルがLv1です。</p>
       <div class="grid2">
         <label class="f">想定ヒントLv（デッキのスキル）<input type="number" min="0" max="5" step="1" id="hintOwn"></label>
         <label class="f">想定ヒントLv（白因子・継承固有）<input type="number" min="0" max="5" step="1" id="hintInh"></label>
@@ -564,21 +568,21 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       <div class="seg" id="kireSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>因子化の候補</h2></div><div class="card-b">
-      <p class="hint">スピード以外のステータスを上げる常時発動スキル（パッシブ）は、育成シナリオでステータスを十分に伸ばせるため、オンのときは因子化の候補から外します。</p>
+      <p class="hint ex">スピード以外のステータスを上げる常時発動スキル（パッシブ）は、育成シナリオでステータスを十分に伸ばせるため、オンのときは因子化の候補から外します。</p>
       <div class="seg" id="passSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>全開スパート（仮モデル）</h2></div><div class="card-b">
-      <p class="hint">スピード2001以上で起きる全開スパートは、公式の数値が公開されていません。有志のスキルシミュレーター（しらす丼さん ver.5.0）の仮実装にならって、オンにしたときだけ計算に入れます。全力スパート中に最高速度へ届いた時点で発動し、最高速度が少しずつ上がり続ける扱いです。</p>
+      <p class="hint ex">スピード2001以上で起きる全開スパートは、公式の数値が公開されていません。有志のスキルシミュレーター（しらす丼さん ver.5.0）の仮実装にならって、オンにしたときだけ計算に入れます。全力スパート中に最高速度へ届いた時点で発動し、最高速度が少しずつ上がり続ける扱いです。</p>
       <div class="seg" id="ftSeg"></div>
       <div class="grid2">
         <label class="f">最高速度の上昇量の上限（m/s）<input type="number" step="0.1" min="0" id="ftGain"></label>
         <label class="f">「伸びを見せる」の効き具合（係数）<input type="number" step="0.01" min="0" id="ftCoef"></label>
       </div>
-      <p class="hint">上昇量の上限は計算式が分かっていないため、自分で値を決めて入れます。係数は、伸びを見せるスキルの効果が加速度に何割効くかで、仮実装では約0.1とされています。</p>
+      <p class="hint ex">上昇量の上限は計算式が分かっていないため、自分で値を決めて入れます。係数は、伸びを見せるスキルの効果が加速度に何割効くかで、仮実装では約0.1とされています。</p>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>データ</h2></div><div class="card-b">
       <p class="hint" id="dataInfo"></p>
-      <p class="hint">獲得バ身は、1人で走らせたときのスキルあり・なしの差から計算しています。コースの補正ステータス・掛かり・下り坂加速・賢さによる速度の揺らぎは期待値で反映しています。位置取り争い・リード確保の体力消費は「位置取りによる体力消費」の設定で反映し、ブロックは含みません。順位や前後の距離が条件のスキルは条件を満たしたものとして、人気・枠番・脚質構成が条件のスキルは「出走の想定」の入力に従って計算します。</p>
+      <p class="hint ex">獲得バ身は、1人で走らせたときのスキルあり・なしの差から計算しています。コースの補正ステータス・掛かり・下り坂加速・賢さによる速度の揺らぎは期待値で反映しています。位置取り争い・リード確保の体力消費は「位置取りによる体力消費」の設定で反映し、ブロックは含みません。順位や前後の距離が条件のスキルは条件を満たしたものとして、人気・枠番・脚質構成が条件のスキルは「出走の想定」の入力に従って計算します。</p>
     </div></div>
   </section>
 </div>
@@ -656,6 +660,10 @@ if(JSON.stringify(st.stats)===JSON.stringify({spd:1200,sta:1000,pow:1100,gut:600
 const persist=()=>LS.set("umaplan2.state",st);
 // 設定を保存して、プランを計算し直す印を付ける
 const saveS=()=>{LS.set("umaplan2.settings",S);planDirty=true};
+// 説明文（.ex）は普段は隠し、右上の「？ 説明」で表示を切り替える（設定に保存、再計算は不要）
+function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.getElementById("exBtn");if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false")}
+document.getElementById("exBtn").addEventListener("click",()=>{S.showEx=!S.showEx;LS.set("umaplan2.settings",S);applyEx()});
+applyEx();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rk=r=>`<span class="rk rk-${esc(r)}">${esc(r)}</span>`;
@@ -1216,11 +1224,11 @@ function pureDbBox(fac,sel){
   if(!ok.length&&!charas.length)return"";
   const def=new Set(ok.filter(x=>fac.top.includes(x)).slice(0,3).map(x=>x.s.groupId));
   return `<details class="pdb"><summary>ウマ娘DBでレンタルの因子を探す</summary>
-    <p class="hint">チェックした因子を白因子（共通）に入れた状態で、ウマ娘DB（uma.pure-db.com）のフレンド検索を開きます。すべてを満たす人だけが出るので、2〜3個から試すのがおすすめです。</p>
+    <p class="hint ex">チェックした因子を白因子（共通）に入れた状態で、ウマ娘DB（uma.pure-db.com）のフレンド検索を開きます。すべてを満たす人だけが出るので、2〜3個から試すのがおすすめです。</p>
     <div class="pdb-type"><span class="hint">因子の場所：</span>${PDB_TYPES.map(([v,l])=>`<label><input type="radio" name="pdbType" value="${v}"${String(st.pdbType||0)===v?" checked":""}> ${l}</label>`).join("")}</div>
     <div class="pdb-list">${ok.map(x=>`<label><input type="checkbox" data-pdb="${x.s.groupId}"${def.has(x.s.groupId)?" checked":""}> ${esc(facName(x))}</label>`).join("")}</div>
     <div class="btnrow"><a class="btn primary grow" id="pdbGo" href="${pureDbUrl([...def])}" target="_blank" rel="noopener">ウマ娘DBで検索する（${def.size}件）</a></div>
-    ${charas.length?`<p class="lbl" style="margin:10px 0 4px">継承固有で選んだウマ娘で探す</p><p class="hint">代表ウマ娘をそのウマ娘（同じ衣装）に絞り、上でチェックした白因子と一緒に検索します。</p>
+    ${charas.length?`<p class="lbl" style="margin:10px 0 4px">継承固有で選んだウマ娘で探す</p><p class="hint ex">代表ウマ娘をそのウマ娘（同じ衣装）に絞り、上でチェックした白因子と一緒に検索します。</p>
     <div class="pdb-chara">${charas.map(u=>`<a class="btn sm" data-pdbc="${esc(u.x.id)}" href="${pureDbUrl([...def],u.x.id)}" target="_blank" rel="noopener">${pxChara(u.x,true)}<span><b class="pdbn">${midBreak(u.x.name)}</b><small>${esc(u.s.name)}</small></span></a>`).join("")}</div>`:""}</details>`;
 }
 document.addEventListener("change",e=>{if(!e.target.matches)return;
@@ -1505,7 +1513,7 @@ function pinBar(L){
   const v=pinsNow();const n=v.must.length+v.never.length;
   // 指定の管理は折りたたみ1つにまとめる（指定が0件でも見出しは出す。指定があるときは最初から開く）
   return `<details class="pinbar"${n?" open":""}><summary>スキルの指定（必ず取る${v.must.length}件・取らない${v.never.length}件）</summary>
-    <p class="hint">スキル名（この欄の因子・スキル判定・おすすめのスキル構成のどれでも）をタップすると、このレース・脚質で「必ず取る」「取らない」を指定できます。必ず取るスキルは獲得バ身に関係なく最優先で構成に入り、取らないスキルは構成・因子化の候補から外れます。${st.style==="逃げ"?"「逃げの定番」は、地固め・危険回避・ポジションセンス・アオハル点火・賢の4つです。":""}</p>
+    <p class="hint ex">スキル名（この欄の因子・スキル判定・おすすめのスキル構成のどれでも）をタップすると、このレース・脚質で「必ず取る」「取らない」を指定できます。必ず取るスキルは獲得バ身に関係なく最優先で構成に入り、取らないスキルは構成・因子化の候補から外れます。${st.style==="逃げ"?"「逃げの定番」は、地固め・危険回避・ポジションセンス・アオハル点火・賢の4つです。":""}</p>
     ${n?`<div class="pinlist">${v.must.map(id=>`<span class="pinchip must">必ず取る：${esc(SK[id]?.name||id)}<button type="button" data-unpin="${id}" aria-label="指定を外す">✕</button></span>`).join("")}${v.never.map(id=>`<span class="pinchip never">取らない：${esc(SK[id]?.name||id)}<button type="button" data-unpin="${id}" aria-label="指定を外す">✕</button></span>`).join("")}</div>`:'<p class="hint">指定中のスキルはありません。</p>'}
     ${L.pinMissing&&L.pinMissing.length?`<p class="hint" style="color:#d93a3a">必ず取るに指定したが、このプランでは取れないもの：${L.pinMissing.map(esc).join("・")}</p>`:""}
     ${st.style==="逃げ"||n?`<div class="btnrow">${st.style==="逃げ"?`<button type="button" class="btn sm" data-pinset="nige">逃げの定番を必ず取る</button>`:""}${n?`<button type="button" class="btn sm" data-pinset="clear">指定をすべて外す</button>`:""}</div>`:""}
@@ -1634,11 +1642,11 @@ function renderFarm(){
   st.farmDeck=Array.isArray(st.farmDeck)?pad6(st.farmDeck):emptyDeck();
   renderDeckInto($("#farmSlots"),st.farmDeck,()=>{persist();renderFarm()},i=>farmRec(i));
   const out=$("#farmCov");
-  if(planDirty||!lastPlan||!lastM){out.innerHTML=`<div class="card"><div class="card-b"><p class="hint">カバーの判定には、プランの「因子化するスキル」を使います。条件を変えたあとは、先にプランを作成してください。</p><div class="btnrow"><button class="btn primary grow" type="button" data-go2="plan">プランを作成</button></div></div></div>`;
+  if(planDirty||!lastPlan||!lastM){out.innerHTML=`<div class="card"><div class="card-b"><p class="hint ex">カバーの判定には、プランの「因子化するスキル」を使います。条件を変えたあとは、先にプランを作成してください。</p><div class="btnrow"><button class="btn primary grow" type="button" data-go2="plan">プランを作成</button></div></div></div>`;
     out.querySelector("[data-go2]").addEventListener("click",()=>setStep("plan"));return}
   const fac=lastM.fac,f=farmCover(fac,st.farmDeck),cap=facNormCap();
   out.innerHTML=`<div class="card"><div class="card-h"><span class="mk"></span><h2>因子化するスキルのカバー</h2></div><div class="card-b">
-    ${f?covLine(f):'<p class="hint">因子周回デッキを設定すると、カバーできているスキルを緑の背景で表示します。</p>'}
+    ${f?covLine(f):'<p class="hint ex">因子周回デッキを設定すると、カバーできているスキルを緑の背景で表示します。</p>'}
     ${facRowHtml("超優先","ft-top",fac.top,15,f)}${facRowHtml("優先","ft-high",fac.high,20,f)}${facRowHtml("通常","ft-norm",fac.norm,cap,f)}
   </div></div>`;
 }
@@ -1717,7 +1725,7 @@ function teamHtml(res){
   const sta=r=>r.deficit<=0?(r.deficitNoHeal<=0?"回復なしで起きない":"回復で回避"):"起きる";
   const sum=res.map((r,i)=>`<li><span><b>${i+1}人目 ${esc(r.c.title)}${esc(r.c.name)}（${esc(r.style)}）</b><small style="display:block;color:var(--muted)">加速：${r.accelOk?"足りる":"足りない"}・持久力温存：${sta(r)}${r.inh.length?"・継承固有：「"+r.inh.map(esc).join("」「")+"」":""}${r.dropped.length?"・同じキャラのため外したサポカ："+r.dropped.map(cd=>esc(cd.title+cd.name)).join("、"):""}</small></span></li>`).join("");
   return`<div class="card"><div class="card-h"><span class="mk"></span><h2>必要な因子の比較</h2></div><div class="card-b">
-    <p class="hint">各ウマ娘の「因子化するスキル」を並べたものです。上の段ほど多くのウマ娘に必要なので、因子周回で作ると効率が良い因子です。${cov?"「周回◯」は、因子周回タブで設定したデッキのヒントでカバーできている因子です。":""}</p>
+    <p class="hint ex">各ウマ娘の「因子化するスキル」を並べたものです。上の段ほど多くのウマ娘に必要なので、因子周回で作ると効率が良い因子です。${cov?"「周回◯」は、因子周回タブで設定したデッキのヒントでカバーできている因子です。":""}</p>
     <div class="ttab"><table>${head}${body}</table></div></div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>ウマ娘ごとの判定</h2></div><div class="card-b"><ul class="ulist">${sum}</ul></div></div>`;
 }
@@ -1816,10 +1824,10 @@ function verifyHtml(A,B,cur,cand,slot){
     <p class="hint">白因子も使った構成の差：${dAll>=0?"+":""}${dAll.toFixed(2)}バ身（取れなくなったスキルを白因子で補えた場合）</p>
   </div></div>
   <div class="card"><div class="card-h"><span class="mk"></span><h2>取れなくなるスキル</h2></div><div class="card-b">
-    <p class="hint">今のカードでしか取れないスキルです（数字は期待バ身。0.1バ身未満は省略）。</p>${lostHtml}${chg(down,"取れる段階が下がる")}
+    <p class="hint ex">今のカードでしか取れないスキルです（数字は期待バ身。0.1バ身未満は省略）。</p>${lostHtml}${chg(down,"取れる段階が下がる")}
   </div></div>
   <div class="card"><div class="card-h"><span class="mk"></span><h2>新しく取れるスキル</h2></div><div class="card-b">
-    <p class="hint">候補のカードで取れるようになるスキルです（数字は期待バ身。0.1バ身未満は省略）。</p>${gainHtml}${chg(up,"取れる段階が上がる")}
+    <p class="hint ex">候補のカードで取れるようになるスキルです（数字は期待バ身。0.1バ身未満は省略）。</p>${gainHtml}${chg(up,"取れる段階が上がる")}
   </div></div>`;
 }
 document.getElementById("vRun").addEventListener("click",runVerify);
@@ -1884,7 +1892,7 @@ function renderSheet(p){
   for(const x of d.reps)x.inLoadout=false;
   L.picked.forEach(k=>k.x.inLoadout=true);
   const tl=tierByLoadout(d,L);
-  const loadHtml=`<p class="hint">使えるSP ${L.budget}ptの中で、獲得バ身が大きくなるスキルを1個ずつ選んだ構成です。まず確実に取れる経路（デッキ・イベント・固有・初期/覚醒・シナリオ）のスキルで予算を使い、残ったSPで白因子で継承するスキルを足しています。○→◎の系統は、○が取れれば育成中に◎も取れるため、◎まで取る前提です。2個目以降は、それまでに選んだスキルと合わせて走ったときに増える分（追加の期待バ身）で評価するので、同じ区間で効果が重なるスキルは低めに出ます。必要SPはヒントLvの想定（設定タブ）で割り引いた見積もりです。</p>
+  const loadHtml=`<p class="hint ex">使えるSP ${L.budget}ptの中で、獲得バ身が大きくなるスキルを1個ずつ選んだ構成です。まず確実に取れる経路（デッキ・イベント・固有・初期/覚醒・シナリオ）のスキルで予算を使い、残ったSPで白因子で継承するスキルを足しています。○→◎の系統は、○が取れれば育成中に◎も取れるため、◎まで取る前提です。2個目以降は、それまでに選んだスキルと合わせて走ったときに増える分（追加の期待バ身）で評価するので、同じ区間で効果が重なるスキルは低めに出ます。必要SPはヒントLvの想定（設定タブ）で割り引いた見積もりです。</p>
     <div class="kpis"><div class="kpi"><span class="k">使うSP</span><span class="v">${L.used}<small> / ${L.budget}pt</small></span><span class="d">${L.inhN?`継承固有${L.inhN}個（1個${L.inhCost}pt）を含む。`:""}残り${Math.max(0,L.budget-L.used)}pt</span></div>
     <div class="kpi"><span class="k">構成全体の期待バ身</span><span class="v">${L.total.toFixed(2)}<small>バ身</small></span><span class="d">選んだ継承固有・温存回避の回復の分は含まない</span></div></div>
     <ol class="ulist lout">${L.picked.map(k=>`<li class="l-${rcls(k.x.s)}" data-sid="${k.x.s.id}"><span><b>${esc(k.x.s.name)}</b>${rcls(k.x.s)==="gold"?'<span class="rtag gold">金</span>':rcls(k.x.s)==="evo"?'<span class="rtag evo">進化</span>':""}<small>${esc(k.x.route.label)}${k.pinned?"・必ず取る（自分で指定）":k.forced?"・持久力温存の回避に必要":""}</small></span><span>${k.cost}pt・${k.gain==null?"必須":"+"+k.gain.toFixed(2)+"バ身"}</span></li>`).join("")||'<li>予算内で選べるスキルがありません</li>'}</ol>`;
@@ -1902,11 +1910,11 @@ function renderSheet(p){
   const fcov=farmCover(m.fac,st.farmDeck);
   const facRow=(label,cls,list,cap)=>facRowHtml(label,cls,list,cap,fcov);
   const farm=m.farm;
-  const farmHtml=farm&&farm.picked.length?`<p class="hint">因子周回のデッキ案です。因子化したいスキルのヒントを持つサポカを、超優先＝3点・優先＝2点・通常＝1点の重みで、カバーが広くなるように6枚選んでいます（○と◎は同じ系統として扱います）。カードの育成性能は考慮していないので、編成の土台として使ってください。</p>
+  const farmHtml=farm&&farm.picked.length?`<p class="hint ex">因子周回のデッキ案です。因子化したいスキルのヒントを持つサポカを、超優先＝3点・優先＝2点・通常＝1点の重みで、カバーが広くなるように6枚選んでいます（○と◎は同じ系統として扱います）。カードの育成性能は考慮していないので、編成の土台として使ってください。</p>
     <div class="deck farm">${farm.picked.map((c,i)=>`<div class="slot"><div class="top"><span class="no">${i+1}</span><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${c.newG.map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     <p class="hint">カバー率：超優先 ${farm.tc.top.hit}/${farm.tc.top.all}・優先 ${farm.tc.high.hit}/${farm.tc.high.all}・通常 ${farm.tc.norm.hit}/${farm.tc.norm.all}</p>
     ${farm.others.length?`<details class="tier sub" data-sec="farm-more"${(SEC_OPEN["farm-more"]??false)?" open":""}><summary class="tier-h"><span class="tg" style="background:var(--opt)">その他の候補</span><span class="n">${farm.others.length}枚</span><span class="chev" aria-hidden="true"></span></summary>
-      <p class="hint">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
+      <p class="hint ex">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
       <div class="deck farm">${farm.others.map(c=>`<div class="slot"><div class="top"><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span><span class="hint" style="margin-left:auto">${c.g.size}種類</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${[...c.g].sort((a,b)=>farm.w(b)-farm.w(a)).map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     </details>`:""}`:'<p class="hint">因子化したいスキルがないため、デッキ案はありません。</p>';
   const facHtml=`<p class="hint">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
@@ -1932,7 +1940,7 @@ function renderSheet(p){
     return`<button type="button" class="lgb${k[0]==="p"?" par":""}${pin?" pinned":""}" data-lgpin="${esc(u.s.id)}"${u.evo?' data-lgevo="1"':""}>
       <span class="lgr">${role}${pts!=null?`<b>+${pts}</b>`:""}</span>${pxChara(u.x,true)}<span class="lgn pxn">${lgName(u.x.name)}</span><span class="lgs">${esc(u.s.name)}</span>
       ${pin?`<span class="lgpin">${u.evo?"継承進化のため親に固定":pinLabel[pin]}</span>`:""}</button>`};
-  const lgHtml=!D.relation?"":!m.sel.length?`<p class="hint" style="margin-top:8px">継承固有を選ぶと、親・祖父母の組み方（相性が高くなる並べ方）を出します。</p>`:!lgP?`<p class="hint" style="margin-top:8px">指定の条件では並べられませんでした。固定を外してみてください。</p>`:`<details class="lgwrap" id="lgDet"${LS.get("umaplan2.lgOpen",true)?" open":""}>
+  const lgHtml=!D.relation?"":!m.sel.length?`<p class="hint ex" style="margin-top:8px">継承固有を選ぶと、親・祖父母の組み方（相性が高くなる並べ方）を出します。</p>`:!lgP?`<p class="hint" style="margin-top:8px">指定の条件では並べられませんでした。固定を外してみてください。</p>`:`<details class="lgwrap" id="lgDet"${LS.get("umaplan2.lgOpen",true)?" open":""}>
     <summary class="lbl">継承の組み方（相性 ${relMark(lgP.total)} ${lgP.total}pt）</summary>
     <div class="lgsum"><span class="lgmk">${relMark(lgP.total)}</span><span>相性 <b>${lgP.total}</b>pt</span>${LG.plans.length>1?`<span class="btnrow" style="margin-left:auto">${LG.plans.map((q,i)=>`<button type="button" class="btn sm${i===lgAlt?" on":""}" data-lgalt="${i}">${i===0?"おすすめ":"別案"+i}（${q.total}）</button>`).join("")}</span>`:""}</div>
     <div class="ltree">
@@ -1941,7 +1949,7 @@ function renderSheet(p){
       <div class="lbranch">${["1","2"].map(n=>`<div class="lside">${lgBox("p"+n,"親"+n,lgP.parts["p"+n])}<div class="lbr"></div><div class="lgrand">${lgBox("g"+n+"1","祖"+n+"-1",lgP.parts["g"+n+"1"])}${lgBox("g"+n+"2","祖"+n+"-2",lgP.parts["g"+n+"2"])}</div></div>`).join("")}</div>
     </div>
     ${D.designUma?(()=>{const c=course(),miss=designMissing(lgP,lgCh);return`<p style="margin:4px 0 8px"><a class="btn sm" href="${esc(designUrl(lgP,lgCh,`${c.track}${c.surface}${c.dist}m ${st.style}`))}" target="_blank" rel="noopener">ウマ娘設計図で開く ↗</a></p>${miss.length?`<p class="hint">設計図サイトにまだいないウマ娘（${miss.map(esc).join("、")}）は空きになります。</p>`:""}`})():""}
-    <p class="hint">上から育成ウマ娘・親・祖父母の順です。数字は相性の点（親：育成ウマ娘との相性、祖父母：育成ウマ娘・親との3人の相性、親どうし：親2人の相性）。目安は◎151pt以上・○51pt以上ですが、ここではG1の勝ちボーナスを入れていないので、実際はこれより高くなります。人をタップすると「おまかせ→親に固定→祖父母に固定」と切り替わり、固定を守ったまま並べ直します。${LG.forced.length>2?"継承進化する継承固有が3件以上あるため、すべては親にできません。":""}相性データ：<a href="${esc(D.relation.url)}" target="_blank" rel="noopener">${esc(D.relation.source)}</a>。「ウマ娘設計図で開く」は、この並びを<a href="https://design.u-ma.org/" target="_blank" rel="noopener">ウマ娘設計図</a>（ファンメイドの継承設計ツール）に読み込んだ状態で開きます。親・祖父母のメモ欄に継承固有の名前を入れています。</p>
+    <p class="hint ex">上から育成ウマ娘・親・祖父母の順です。数字は相性の点（親：育成ウマ娘との相性、祖父母：育成ウマ娘・親との3人の相性、親どうし：親2人の相性）。目安は◎151pt以上・○51pt以上ですが、ここではG1の勝ちボーナスを入れていないので、実際はこれより高くなります。人をタップすると「おまかせ→親に固定→祖父母に固定」と切り替わり、固定を守ったまま並べ直します。${LG.forced.length>2?"継承進化する継承固有が3件以上あるため、すべては親にできません。":""}相性データ：<a href="${esc(D.relation.url)}" target="_blank" rel="noopener">${esc(D.relation.source)}</a>。「ウマ娘設計図で開く」は、この並びを<a href="https://design.u-ma.org/" target="_blank" rel="noopener">ウマ娘設計図</a>（ファンメイドの継承設計ツール）に読み込んだ状態で開きます。親・祖父母のメモ欄に継承固有の名前を入れています。</p>
   </details>`;
   // 継承固有の比較
   st.inhCmp=(st.inhCmp||[]).filter(id=>p.inhAll.some(u=>u.s.id===id)).slice(0,3);
@@ -1956,8 +1964,8 @@ function renderSheet(p){
   const icHtml=`<div class="icmp"><p class="lbl" style="margin:8px 0 4px">2〜3件を比べる</p>
     <span class="btnrow" style="margin:0 0 6px">${st.inhCmp.map(id=>`<span class="chip">${esc(icName(id))} <button type="button" class="icx" data-icdel="${id}" aria-label="外す">✕</button></span>`).join("")}${st.inhCmp.length<3?'<button type="button" class="btn sm" id="icAdd">＋比べる候補を追加</button>':""}${st.inhCmp.length?'<button type="button" class="btn sm" id="icClear">比較をやめる</button>':""}</span>
     ${ic?`<div class="tblwrap"><table class="ictbl"><thead><tr><th>継承固有</th><th>増える分</th><th>補足</th></tr></thead><tbody>${ic.rows.map(icRow).join("")}</tbody></table></div>
-      <p class="hint">「増える分」は、手持ちの推奨以上のスキル・回復と、比べている以外の選んだ継承固有に、1件だけ足して走らせたときの期待バ身です（「単独」は何も足さずに走らせたとき）。${ic.short0>0?"スタミナが足りないので、不足を減らせる回復を上に並べています。":"上ほど強い順です。"}<b>${esc(ic.rows[0].u.s.name)}</b>がいちばんおすすめです。</p>`
-      :st.inhCmp.length===1?'<p class="hint">もう1件以上追加すると比べられます。</p>':'<p class="hint">親にするか迷っている継承固有を2〜3件選ぶと、同じ条件で並べて比べます。</p>'}</div>`;
+      <p class="hint ex">「増える分」は、手持ちの推奨以上のスキル・回復と、比べている以外の選んだ継承固有に、1件だけ足して走らせたときの期待バ身です（「単独」は何も足さずに走らせたとき）。${ic.short0>0?"スタミナが足りないので、不足を減らせる回復を上に並べています。":"上ほど強い順です。"}<b>${esc(ic.rows[0].u.s.name)}</b>がいちばんおすすめです。</p>`
+      :st.inhCmp.length===1?'<p class="hint">もう1件以上追加すると比べられます。</p>':'<p class="hint ex">親にするか迷っている継承固有を2〜3件選ぶと、同じ条件で並べて比べます。</p>'}</div>`;
   const ftb=p.ctx.ft.on?UmaSim.run(p.ctx,p.ownHealPlans):null;
   const spdNote=p.ctx.ft.on
     ?`<p class="hint" style="color:var(--opt)">全開スパートを仮モデルで計算しています（上昇量の上限${S.ftGain}m/s・伸びの係数${S.ftCoef}）。${ftb&&ftb.ftStart!=null?`残り約${Math.round(p.c.dist-ftb.ftStart)}mで発動し、ゴールまでに最高速度が約${ftb.ftGain.toFixed(2)}m/s上がる想定です。`:"この条件では全力スパートの最高速度に届かないか、スピードが2000以下のため発動しない想定です。"}</p>`
@@ -1998,11 +2006,11 @@ function renderSheet(p){
         <span class="btnrow" style="margin:6px 0"><button type="button" class="btn sm" id="inhRec">おすすめ6件を選ぶ</button><button type="button" class="btn sm" id="inhAny">ほかのウマ娘から選ぶ</button>${st.inherit.length?'<button type="button" class="btn sm" id="inhClear">選択を外す</button>':""}</span>
         ${m.cands.length?`<ul class="ulist ilist">${inhList}</ul>`:"有効な候補なし"}${lgHtml}${icHtml}</span></div>
     </div>`)}
-    ${d.guide.length?sec("guide","イベントの選び方（サポカ・シナリオ）",`<p class="hint">金スキルが取れるイベントだけを表示しています。スタミナが足りないときは、不足を補える回復スキルの選択肢を最優先でおすすめにします。選択肢をタップすると取得予定を変更できます。初期値はおすすめの選択肢で、ここに出ていないイベントもおすすめの選択肢を取る前提で判定しています。</p><div class="guide">${guideHtml}</div>`):""}
+    ${d.guide.length?sec("guide","イベントの選び方（サポカ・シナリオ）",`<p class="hint ex">金スキルが取れるイベントだけを表示しています。スタミナが足りないときは、不足を補える回復スキルの選択肢を最優先でおすすめにします。選択肢をタップすると取得予定を変更できます。初期値はおすすめの選択肢で、ここに出ていないイベントもおすすめの選択肢を取る前提で判定しています。</p><div class="guide">${guideHtml}</div>`):""}
     ${sec("skills","スキル判定",`<div style="display:grid;gap:12px">${groups}
-      <p class="hint">段階は「おすすめのスキル構成」（使えるSP ${L.budget}ptの中で選んだ${tl.n}件）と連動しています。構成に入るスキルが推奨以上で、そのうち積み上げたときの伸びが大きい上位3分の1（${tl.nMust}件）を必須にしています。構成に入らないスキルは「そのほか（参考）」にまとめて折りたたんでいます。SPの予算を増やすと推奨が増えます。同じ系統（○→◎→金）は、入手できる段階のうち期待バ身が最も高いものを1行で表示しています。上の段階を取るには下の段階も必要なため、SPは下位込みの合計です。持久力温存の回避に必要な回復は必須に入れています。このレースで発動しないスキル：${p.dead.length}件（表示を省略）</p>
+      <p class="hint ex">段階は「おすすめのスキル構成」（使えるSP ${L.budget}ptの中で選んだ${tl.n}件）と連動しています。構成に入るスキルが推奨以上で、そのうち積み上げたときの伸びが大きい上位3分の1（${tl.nMust}件）を必須にしています。構成に入らないスキルは「そのほか（参考）」にまとめて折りたたんでいます。SPの予算を増やすと推奨が増えます。同じ系統（○→◎→金）は、入手できる段階のうち期待バ身が最も高いものを1行で表示しています。上の段階を取るには下の段階も必要なため、SPは下位込みの合計です。持久力温存の回避に必要な回復は必須に入れています。このレースで発動しないスキル：${p.dead.length}件（表示を省略）</p>
     </div>`)}
-    <p class="foot">期待バ身＝獲得バ身×発動率（賢さ${st.stats.wit}で約${Math.round(p.rate*100)}%）。1人走行の近似計算です。コース補正ステータス（スピード×${p.courseMod.toFixed(2)}）・掛かり・下り坂加速・賢さの揺らぎは期待値で反映し、位置取り争い・リード確保の体力消費は設定の値で反映しています（ブロックは含みません）。全開スパートは${p.ctx.ft.on?"仮モデルで反映しています":"含みません"}。データ出典：${esc(D.meta.source)}（${esc((D.meta.fetchedAt||"").slice(0,10))}取得）、サポカのイベントの照合にGameTora、開催イベントの条件にgamebiz（Cygames発表の転載）とU-tools、シナリオの上限ステータスに神ゲー攻略。</p>
+    <p class="foot ex">期待バ身＝獲得バ身×発動率（賢さ${st.stats.wit}で約${Math.round(p.rate*100)}%）。1人走行の近似計算です。コース補正ステータス（スピード×${p.courseMod.toFixed(2)}）・掛かり・下り坂加速・賢さの揺らぎは期待値で反映し、位置取り争い・リード確保の体力消費は設定の値で反映しています（ブロックは含みません）。全開スパートは${p.ctx.ft.on?"仮モデルで反映しています":"含みません"}。データ出典：${esc(D.meta.source)}（${esc((D.meta.fetchedAt||"").slice(0,10))}取得）、サポカのイベントの照合にGameTora、開催イベントの条件にgamebiz（Cygames発表の転載）とU-tools、シナリオの上限ステータスに神ゲー攻略。</p>
   </div>`;
   $("#sheet").querySelectorAll("details[data-sec]").forEach(el=>el.addEventListener("toggle",()=>{SEC_OPEN[el.dataset.sec]=el.open;LS.set("umaplan2.sec",SEC_OPEN)}));
   $("#sheet").querySelectorAll("[data-inh]").forEach(b=>b.addEventListener("click",()=>{
@@ -2181,7 +2189,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=2d95140e9e",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=0906e3a100",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
