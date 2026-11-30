@@ -845,17 +845,21 @@ async function charaScores(onProgress){
   const c=course(),ctxs={},bases={},memo={};
   const comp={posMode:S.posStyle?"style":"prob",frontStrict:S.frontStrict!==false,witBoost:S.witBoost!==false,refire:S.refire!==false};
   for(const sty of STYLES){ctxs[sty]=UmaSim.buildContext({course:c,cond:{ground:st.ground,weather:st.weather,season:st.season},uma:{style:sty,stats:st.stats,apt:{dist:"A",surf:"A",style:"A"},mood:st.mood},options:comp});bases[sty]=UmaSim.run(ctxs[sty],[])}
-  const val=(id,sty)=>{const k=id+"|"+sty;if(k in memo)return memo[k];const s=SK[id];let v=0;
-    if(s){try{const r=UmaSim.skillBashin(ctxs[sty],s,{base:bases[sty],samples:4});v=r.ok?Math.max(0,r.mean):0}catch(e){v=0}}return memo[k]=v};
+  // 発動するか（ok）と獲得バ身（v）
+  const res=(id,sty)=>{const k=id+"|"+sty;if(k in memo)return memo[k];const s=SK[id];let o={ok:false,v:0};
+    if(s){try{const r=UmaSim.skillBashin(ctxs[sty],s,{base:bases[sty],samples:4});if(r.ok)o={ok:true,v:Math.max(0,r.mean)}}catch(e){}}return memo[k]=o};
+  const nameOf=id=>SK[id]?SK[id].name:id;
   const scores={};
   for(let i=0;i<D.charas.length;i++){const ch=D.charas[i],sty=bestStyle(ch);
     // U-tools のキャラ別と同じく、そのウマ娘だけのスキル（固有＋進化スキル）で比べる。同じ元スキルから分かれる進化は強い方1つ
+    // 進化スキルがこのレースで発動しないときは、元の（下位の）スキルで数える。それも発動しなければ数えない
     let total=0;const parts=[];
     const add=(v,nm)=>{total+=v;parts.push([nm,v])};
-    if(ch.uniqueSkillId)add(val(ch.uniqueSkillId,sty),SK[ch.uniqueSkillId]?SK[ch.uniqueSkillId].name:ch.uniqueSkillId);
-    for(const b of [...new Set((ch.upgrades||[]).map(u=>u.baseId))]){let v=-1,nm="";
-      for(const u of ch.upgrades.filter(u=>u.baseId===b)){const ev=val(u.skillId,sty);if(ev>v){v=ev;nm=SK[u.skillId]?SK[u.skillId].name:u.skillId}}
-      add(Math.max(0,v),nm)}
+    if(ch.uniqueSkillId){const r=res(ch.uniqueSkillId,sty);if(r.ok)add(r.v,nameOf(ch.uniqueSkillId))}
+    for(const b of [...new Set((ch.upgrades||[]).map(u=>u.baseId))]){
+      const evs=ch.upgrades.filter(u=>u.baseId===b).map(u=>({id:u.skillId,...res(u.skillId,sty)})).filter(x=>x.ok).sort((x,y)=>y.v-x.v);
+      if(evs.length){add(evs[0].v,nameOf(evs[0].id));continue}
+      const r=res(b,sty);if(r.ok)add(r.v,nameOf(b)+"（進化前）")}
     scores[ch.id]={total,style:sty,parts:parts.sort((a,b)=>b[1]-a[1])};
     if(i%12===11){onProgress&&onProgress((i+1)/D.charas.length);await new Promise(r=>setTimeout(r,0))}}
   CR_CACHE={key,scores};return scores;
@@ -868,7 +872,7 @@ function pickChara(title,onPick){
   const pk=openPicker({title,items:base,filters,render,onPick:it=>onPick(it.c),note:`${esc(c.track)}${c.dist}mで、固有・進化スキルの獲得バ身を計算中…`});
   charaScores(r=>pk.update(null,`${esc(c.track)}${c.dist}mで、固有・進化スキルの獲得バ身を計算中…${Math.round(r*100)}%`)).then(sc=>{
     const items=base.map(it=>({...it,score:sc[it.c.id]})).sort((a,b)=>b.score.total-a.score.total);
-    pk.update(items,`${esc(c.track)} ${esc(c.surface)}${c.dist}m・目標ステータスで、そのウマ娘だけのスキル（固有＋進化スキル）の獲得バ身の合計が多い順（U-toolsのキャラ別と同じ数え方）。脚質は各ウマ娘の得意な脚質、適性はすべてAとして単純比較しています。`)});
+    pk.update(items,`${esc(c.track)} ${esc(c.surface)}${c.dist}m・目標ステータスで、固有スキルと進化スキル（このレースで発動しない進化は元のスキル、それも発動しなければ除外）の獲得バ身の合計が多い順。脚質は各ウマ娘の得意な脚質、適性はすべてAとして単純比較しています。`)});
 }
 function renderUma(){
   const ch=chara();
@@ -2298,7 +2302,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=5d10e404af",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=5da75ff95d",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
