@@ -206,7 +206,8 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .sh-top .ev{display:inline-block;justify-self:start;background:#fff;color:var(--green-d);font-weight:800;font-size:12px;border-radius:999px;padding:1px 10px}
 .sh-top h2{margin:0;font-size:19px;font-weight:800;line-height:1.3;text-shadow:0 2px 0 var(--green-d);text-wrap:balance}
 .sh-top p{margin:0;font-size:12px}
-.sh-b{padding:14px 16px 16px;display:grid;gap:16px}
+.sh-b{padding:14px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.sec-b{min-width:0;display:grid;grid-template-columns:minmax(0,1fr)}
 .ribbon{display:inline-block;justify-self:start;background:var(--pink);color:#fff;font-weight:800;font-size:13.5px;padding:3px 16px 3px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%);border-radius:6px 0 0 6px}
 .kpis{display:grid;grid-template-columns:1fr;gap:10px}
 .skpop{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:560px;margin:0 auto;background:var(--card,#fff);border:2px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:10px 12px;display:grid;gap:4px;font-size:13.5px;line-height:1.6;animation:skpopIn .15s ease-out}
@@ -259,8 +260,8 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .st-ok{background:var(--rec)}.st-ng{background:var(--must)}.st-warn{background:var(--opt)}
 .hpbar{height:10px;border-radius:5px;background:#e6e1dc;overflow:hidden;display:flex;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
 .hpbar i{display:block;height:100%}
-.factor{display:grid;gap:8px}
-.frow{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;font-size:14px}
+.factor{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.frow{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:start;font-size:14px}
 .frow > span:last-child{min-width:0}
 .frow.stack{grid-template-columns:minmax(0,1fr);gap:6px}
 .frow.stack .fpill{justify-self:start;padding:2px 14px}
@@ -305,7 +306,24 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .src-own{color:var(--green-d)}.src-inh{color:#c47a00}.src-no{color:var(--must)}
 details.na summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted)}
 details.sec{display:grid;gap:10px}
-details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;min-height:40px;min-width:0;max-width:100%}
+details.sec{min-width:0}
+details.sec>summary .ribbon{white-space:nowrap;flex:0 0 auto}
+.ssum{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpill{flex:0 0 auto;background:#d93a3a;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
+#sheet[data-view="ikusei"] .sec[data-grp="inshi"],#sheet[data-view="inshi"] .sec[data-grp="ikusei"]{display:none}
+.pvsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);border-radius:999px;padding:4px;border:2px solid var(--line)}
+.pvsw button{border:0;background:transparent;font:inherit;font-weight:800;font-size:14px;color:var(--muted);border-radius:999px;min-height:42px;cursor:pointer;position:relative}
+.pvsw button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.wdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d93a3a;margin-left:6px;vertical-align:middle}
+.todo{border-radius:14px;border:2px solid var(--line);background:#fff;padding:10px 12px;display:grid;gap:8px}
+.todo-h{font-weight:800;font-size:15px}
+.todo ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:var(--sunk);font-size:13.5px;font-weight:700}
+.todo li>span{flex:1 1 180px;min-width:0}
+.todo li.td-ng{box-shadow:inset 4px 0 0 #d93a3a}
+.todo li.td-warn{box-shadow:inset 4px 0 0 #e7a51b}
+.todo-ok{margin:0;font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 details.sec>summary::-webkit-details-marker,details.sub>summary::-webkit-details-marker{display:none}
 details.sec>.sec-b{display:grid;gap:10px;margin-top:10px}
 .chev{width:22px;height:22px;border-radius:50%;background:var(--sunk);display:inline-grid;place-items:center;margin-left:auto;transition:transform .15s}
@@ -1900,14 +1918,19 @@ async function computeAndRender(){
 
 // 折りたたみ（開閉の状態はこの端末に記憶）
 const SEC_OPEN=LS.get("umaplan2.sec",{});
-const sec=(id,title,body,def=true)=>`<details class="sec" data-sec="${id}"${(SEC_OPEN[id]??def)?" open":""}><summary><span class="ribbon">${title}</span><span class="chev" aria-hidden="true"></span></summary><div class="sec-b">${body}</div></details>`;
+// プランの大見出し：閉じていても中身の要約（sum）を見出しに出す。問題がある（warn）ものは自動で開き「要確認」を付ける。
+// 問題がないものは閉じておき、手で開いたものはこの画面を開いている間だけ覚える。grp で「育成で見る／因子の準備」に振り分ける
+const SEC_SESS={};
+const sec=(id,title,body,o={})=>{const open=o.warn||(SEC_SESS[id]??!!o.open);
+  return `<details class="sec${o.warn?" warn":""}" data-sec="${id}" data-grp="${o.grp||"both"}"${open?" open":""}><summary><span class="ribbon">${title}</span>${o.warn?'<span class="wpill">要確認</span>':""}${o.sum?`<span class="ssum">${o.sum}</span>`:""}<span class="chev" aria-hidden="true"></span></summary><div class="sec-b">${body}</div></details>`};
+let planView=LS.get("umaplan2.planView","ikusei");
 function renderSheet(p){
   const d=derive(p);
   let m=summarize(p,d);persist();
   for(const x of d.reps)x.conn=x.r.ok?connectInfo(p.ctx,x.s):null;
   const connList=d.reps.filter(x=>x.conn&&x.route).sort((a,b)=>(b.conn.rate>=0.99)-(a.conn.rate>=0.99)||(a.route.kind==="own"?0:1)-(b.route.kind==="own"?0:1)||b.conn.rate-a.conn.rate||b.expAdj-a.expAdj);
   const connInh=m.cands.map(u=>({u,c:u.r.ok?connectInfo(p.ctx,u.s):null})).filter(o=>o.c);
-  const connHtml=`<p class="hint">中盤に発動した速度スキルの効果が残ったまま、終盤（${Math.round(p.ctx.phaseIv[2][0])}m地点）に入れるスキルです。速度が上がった状態からラストスパートの加速が始まるため、最高速度に早く届きます（期待バ身にはこの効果も入っています）。ランダム位置のものは、発動位置しだいでつながる割合を出しています。</p>
+  const connHtml=`<p class="hint ex">中盤に発動した速度スキルの効果が残ったまま、終盤（${Math.round(p.ctx.phaseIv[2][0])}m地点）に入れるスキルです。速度が上がった状態からラストスパートの加速が始まるため、最高速度に早く届きます（期待バ身にはこの効果も入っています）。ランダム位置のものは、発動位置しだいでつながる割合を出しています。</p>
     ${connList.length?`<ul class="ulist clist">${connList.filter(x=>x.conn.rate>=0.99).concat(connList.filter(x=>x.conn.rate<0.99).slice(0,10)).map(x=>`<li><span><b>${esc(x.s.name)}</b><small style="display:block;color:var(--muted)">${esc(x.route.label)}</small></span><span>${connBadge(x.conn)}残り${x.conn.rem.toFixed(1)}秒・${(x.expAdj??x.exp).toFixed(2)}バ身</span></li>`).join("")}</ul>`:'<p class="hint">該当するスキルはありません。</p>'}
     ${connInh.length?`<p class="lbl" style="margin-top:8px">継承固有の候補</p><ul class="ulist">${connInh.map(o=>`<li><span><b>${esc(o.u.s.name)}</b><small style="display:block;color:var(--muted)">${esc(o.u.x.name)}</small></span><span>${connBadge(o.c)}残り${o.c.rem.toFixed(1)}秒・${o.u.exp.toFixed(2)}バ身</span></li>`).join("")}</ul>`:""}`;
   const lw=loadoutWithStamina(p,d,m);m=lw.m;const L=lw.L;
@@ -1939,7 +1962,20 @@ function renderSheet(p){
       <p class="hint ex">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
       <div class="deck farm">${farm.others.map(c=>`<div class="slot"><div class="top"><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span><span class="hint" style="margin-left:auto">${c.g.size}種類</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${[...c.g].sort((a,b)=>farm.w(b)-farm.w(a)).map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     </details>`:""}`:'<p class="hint">因子化したいスキルがないため、デッキ案はありません。</p>';
-  const facHtml=`<p class="hint">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
+  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
+  // ---- やること（問題があるところへ案内する）と、見出しの要約 ----
+  const pinMiss=!!(L.pinMissing&&L.pinMissing.length);
+  const nMust=d.reps.filter(x=>x.tier==="must").length,nRec=d.reps.filter(x=>x.tier==="rec").length;
+  const sumSum=`スタミナ${ok?(okNo?"OK":"回復でOK"):"−"+Math.round(m.deficit)}・加速${accOk?"OK":"不足"}`;
+  const todos=[];
+  if(!p.deckCards.length)todos.push(["ng","デッキが未設定です","デッキを選ぶ","step:deck"]);
+  if(!ok)todos.push(["ng",`スタミナが約${Math.round(m.deficit)}足りません（持久力温存が起きる）`,"回復スキルを確保",d.guide.length?"guide":"design"]);
+  else if(!okNo)todos.push(["warn","回復スキルを取れば持久力温存を避けられます","取る回復を確認","loadout"]);
+  if(!accOk)todos.push(["ng","終盤の加速が足りません","白因子で加速を拾う","factors"]);
+  if(pinMiss)todos.push(["ng",`必ず取るに指定した ${L.pinMissing.map(esc).join("・")} が取れません`,"指定を確認","factors"]);
+  if(D.relation&&!st.inherit.length)todos.push(["warn","継承固有がまだ選ばれていません","継承固有を選ぶ","design"]);
+  const warnIk=!ok,warnIn=!accOk||pinMiss;
+  const todoHtml=`<div class="todo"><div class="todo-h">${todos.some(t=>t[0]==="ng")?"次にやること":todos.length?"確認しておくこと":"準備OK"}</div>${todos.length?`<ul>${todos.map(([lv,t,btn,j])=>`<li class="td-${lv}"><span>${t}</span><button type="button" class="btn sm" data-jump="${j}">${btn} →</button></li>`).join("")}</ul>`:`<p class="todo-ok">大きな問題はありません。「おすすめのスキル構成」の順に取っていけばOKです。<button type="button" class="btn sm" data-jump="loadout">スキル構成を見る →</button></p>`}</div>`;
   const dd=new Date(),ds=`${dd.getFullYear()}/${dd.getMonth()+1}/${dd.getDate()}`;
   const stat=[["spd","スピード"],["sta","スタミナ"],["pow","パワー"],["gut","根性"],["wit","賢さ"]];
   const full=st.inherit.length>=6;
@@ -2008,18 +2044,20 @@ function renderSheet(p){
       <div class="chips">${p.deckCards.map(cd=>`<span class="chip" style="background:${typeColor(cd.type)};color:#fff">${esc(cd.name)}</span>`).join("")||'<span class="chip">デッキ未設定</span>'}</div>
       ${spdNote}
     </div>
+    ${todoHtml}
+    <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成で見る${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子の準備${warnIn?'<i class="wdot"></i>':""}</button></div>
     ${sec("summary","判定サマリー",`<div class="kpis">
       <div class="kpi"><span class="k">スタミナ（持久力温存）</span><span class="v">${ok?"起きない":"−"+Math.round(m.deficit)}</span>
         <span class="d">${stState} ${conserveNote}。掛かり率${(m.rushChance*100).toFixed(1)}%を期待値で反映。${m.costHp>0?`取る予定のスキルの体力消費（${esc(m.costNames.join("・"))}：計 最大体力の${(m.costHp*100).toFixed(1)}%）を含む。`:""}${m.dbSet.gold||m.dbSet.white?`スタミナデバフ（−3%級${m.dbSet.gold}本・−1%級${m.dbSet.white}本）を受ける前提。`:""}<br>${m.dbTol<0?"スタミナデバフに耐える余裕はない":m.dbTol>=12?"スタミナデバフ（−3%級）を12本以上受けても起きない":m.dbTol===0?`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"これ以上":""}1本受けると起きる`:`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"さらに":""}${m.dbTol}本まで受けても起きない（${m.dbTol+1}本目で起きる）`}。${compNote?`位置取りの消費：${compNote}。`:""}${m.deficitRush>0?`<br>掛かりが最大12秒続くと約${Math.round(m.deficitRush)}不足（金回復 約${(m.deficitRush/m.unit).toFixed(1)}個分）`:"<br>掛かりが最大12秒続いても起きない"}</span></div>
       <div class="kpi"><span class="k">終盤の加速</span><span class="v">${A.reach1.reachPos!=null?Math.round(A.reach1.reachPos-A.reach1.lateStart)+"<small>mで最高速度</small>":"届かない"}</span>
         <span class="d">${accOk?'<span class="state st-ok">足りる</span>':'<span class="state st-ng">足りない</span>'} 加速スキルなしだと${rd(A.reach0)}で最高速度に届く。${m.accelOwn?`手持ちの加速${m.accelOwn}個で${rd(A.reach1)}に短縮`:"手持ちの終盤の加速はなし"}${A.rand?`（ランダム位置の加速${A.rand}個は数えていない）`:""}。白因子の加速をもう1個足すと最大${A.bestNext.toFixed(2)}バ身${A.bestAcc?`（${esc(A.bestAcc.s.name)}）`:""}、加速以外で因子化できるいちばん良いスキルは${A.alt.toFixed(2)}バ身${A.altSkill?`（${esc(A.altSkill.s.name)}）`:""}。${accOk?"加速以外に因子の枠を使ったほうが得なので、加速は足りています":"加速を足したほうが得なので、加速の因子を優先しましょう"}</span></div>
       <div class="kpi"><span class="k">白因子で拾うスキル</span><span class="v">${m.fac.top.length}<small> 超優先</small> ${m.fac.high.length}<small> 優先</small></span><span class="d">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントで取れない白スキルのうち、効果の大きいもの</span></div>
-    </div>`)}
-    ${sec("loadout","おすすめのスキル構成",loadHtml)}
-    ${d.scEvo&&(d.scEvo.cands.length||d.scEvo.missing.length)?sec("scevo","シナリオの進化スキル（2つまで）",scEvoHtml(d.scEvo)):""}
-    ${sec("connect","終盤接続するスキル",connHtml)}
-    ${sec("factors","因子化するスキル",facHtml)}
-    ${sec("farm","因子周回のデッキ案",farmHtml,false)}
+    </div>`,{grp:"ikusei",sum:sumSum,open:true})}
+    ${sec("loadout","おすすめのスキル構成",loadHtml,{grp:"ikusei",sum:`${L.picked.length}個・+${L.total.toFixed(1)}バ身・SP ${L.used}/${L.budget}`})}
+    ${d.scEvo&&(d.scEvo.cands.length||d.scEvo.missing.length)?sec("scevo","シナリオ進化スキル",scEvoHtml(d.scEvo),{grp:"ikusei",sum:`候補${d.scEvo.cands.length}件`}):""}
+    ${sec("connect","終盤接続するスキル",connHtml,{grp:"ikusei",sum:`${connList.length}件`})}
+    ${sec("factors","因子化するスキル",facHtml,{grp:"inshi",warn:pinMiss||!accOk,sum:`超優先${m.fac.top.length}・優先${m.fac.high.length}`})}
+    ${sec("farm","因子周回のデッキ案",farmHtml,{grp:"inshi",sum:farm&&farm.picked.length?`カバー 超優先${farm.tc.top.hit}/${farm.tc.top.all}・優先${farm.tc.high.hit}/${farm.tc.high.all}`:"なし"})}
     ${sec("design","因子設計",`<div class="factor">
       <div class="frow"><span class="fpill fp-blue">青因子</span><span>${esc(m.blue)}</span></div>
       <div class="frow"><span class="fpill fp-red">赤因子</span><span>${m.red.length?m.red.map(esc).join("、"):"適性はすべてA以上。S狙いは任意"}</span></div>
@@ -2027,14 +2065,22 @@ function renderSheet(p){
       <div class="frow stack"><span class="fpill fp-uniq">継承固有</span><span><span class="hint">親・祖父母に使う最大6件を選んでください（選択中 ${st.inherit.length}/6）。選んだ回復・加速はスタミナと加速の判定に入ります。数字は、手持ちのスキル（推奨以上）と合わせて走らせたときに増える分で、おすすめは効果が重ならないように1件ずつ積み上げて選んでいます。</span>
         <span class="btnrow" style="margin:6px 0"><button type="button" class="btn sm" id="inhRec">おすすめ6件を選ぶ</button><button type="button" class="btn sm" id="inhAny">ほかのウマ娘から選ぶ</button>${st.inherit.length?'<button type="button" class="btn sm" id="inhClear">選択を外す</button>':""}</span>
         ${m.cands.length?`<ul class="ulist ilist">${inhList}</ul>`:"有効な候補なし"}${lgHtml}${icHtml}</span></div>
-    </div>`)}
-    ${d.guide.length?sec("guide","イベントの選び方（サポカ・シナリオ）",`<p class="hint ex">金スキルが取れるイベントだけを表示しています。スタミナが足りないときは、不足を補える回復スキルの選択肢を最優先でおすすめにします。選択肢をタップすると取得予定を変更できます。初期値はおすすめの選択肢で、ここに出ていないイベントもおすすめの選択肢を取る前提で判定しています。</p><div class="guide">${guideHtml}</div>`):""}
+    </div>`,{grp:"inshi",sum:`継承固有 ${st.inherit.length}/6・青 ${esc(m.blue)}`})}
+    ${d.guide.length?sec("guide","イベントの選び方",`<p class="hint ex">金スキルが取れるイベントだけを表示しています。スタミナが足りないときは、不足を補える回復スキルの選択肢を最優先でおすすめにします。選択肢をタップすると取得予定を変更できます。初期値はおすすめの選択肢で、ここに出ていないイベントもおすすめの選択肢を取る前提で判定しています。</p><div class="guide">${guideHtml}</div>`,{grp:"ikusei",warn:!ok,sum:`${d.guide.length}イベント`}):""}
     ${sec("skills","スキル判定",`<div style="display:grid;gap:12px">${groups}
       <p class="hint ex">段階は「おすすめのスキル構成」（使えるSP ${L.budget}ptの中で選んだ${tl.n}件）と連動しています。構成に入るスキルが推奨以上で、そのうち積み上げたときの伸びが大きい上位3分の1（${tl.nMust}件）を必須にしています。構成に入らないスキルは「そのほか（参考）」にまとめて折りたたんでいます。SPの予算を増やすと推奨が増えます。同じ系統（○→◎→金）は、入手できる段階のうち期待バ身が最も高いものを1行で表示しています。上の段階を取るには下の段階も必要なため、SPは下位込みの合計です。持久力温存の回避に必要な回復は必須に入れています。このレースで発動しないスキル：${p.dead.length}件（表示を省略）</p>
-    </div>`)}
+    </div>`,{grp:"ikusei",sum:`必須${nMust}・推奨${nRec}`})}
     <p class="foot ex">期待バ身＝獲得バ身×発動率（賢さ${st.stats.wit}で約${Math.round(p.rate*100)}%）。1人走行の近似計算です。コース補正ステータス（スピード×${p.courseMod.toFixed(2)}）・掛かり・下り坂加速・賢さの揺らぎは期待値で反映し、位置取り争い・リード確保の体力消費は設定の値で反映しています（ブロックは含みません）。全開スパートは${p.ctx.ft.on?"仮モデルで反映しています":"含みません"}。データ出典：${esc(D.meta.source)}（${esc((D.meta.fetchedAt||"").slice(0,10))}取得）、サポカのイベントの照合にGameTora、開催イベントの条件にgamebiz（Cygames発表の転載）とU-tools、シナリオの上限ステータスに神ゲー攻略。</p>
   </div>`;
-  $("#sheet").querySelectorAll("details[data-sec]").forEach(el=>el.addEventListener("toggle",()=>{SEC_OPEN[el.dataset.sec]=el.open;LS.set("umaplan2.sec",SEC_OPEN)}));
+  $("#sheet").querySelectorAll("details[data-sec]").forEach(el=>el.addEventListener("toggle",()=>{if(el.classList.contains("sec")){SEC_SESS[el.dataset.sec]=el.open;return}SEC_OPEN[el.dataset.sec]=el.open;LS.set("umaplan2.sec",SEC_OPEN)}));
+  const setView=v=>{planView=v;LS.set("umaplan2.planView",v);$("#sheet").dataset.view=v;$("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pv===v?"true":"false"))};
+  $("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.pv)));
+  setView(planView);
+  $("#sheet").querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{
+    if(b.dataset.jump.startsWith("step:")){setStep(b.dataset.jump.slice(5));return}
+    const el=$("#sheet").querySelector(`details.sec[data-sec="${b.dataset.jump}"]`);if(!el)return;
+    const g=el.dataset.grp;if(g!=="both"&&g!==planView)setView(g);
+    el.open=true;setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),30)}));
   $("#sheet").querySelectorAll("[data-inh]").forEach(b=>b.addEventListener("click",()=>{
     const id=b.dataset.inh,i=st.inherit.indexOf(id);
     if(i>=0)st.inherit.splice(i,1);else if(st.inherit.length<6)st.inherit.push(id);
@@ -2211,7 +2257,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=64a9cc5b2c",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=ea72994654",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
