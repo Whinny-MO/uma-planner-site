@@ -375,6 +375,8 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .farm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .gopt .gs{color:var(--muted)}
 .hideEx .ex{display:none!important}
+.esttag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:#e7a51b;color:#fff;vertical-align:middle}
+.esttag.gt{background:var(--muted)}
 .exbtn{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:0 12px;cursor:pointer}
 @media (max-width:440px){.appbar p{display:none}.appbar .in>div:nth-child(2){min-width:0}.appbar h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exbtn{padding:0 10px}}
 @media (max-width:360px){.appbar h1{font-size:16px}}
@@ -692,6 +694,8 @@ let st=Object.assign(structuredClone(DEFAULT_STATE),LS.get("umaplan2.state",{}))
 if(JSON.stringify(st.stats)===JSON.stringify({spd:1200,sta:1000,pow:1100,gut:600,wit:1100}))st.stats=structuredClone(DEFAULT_STATE.stats);
 const persist=()=>LS.set("umaplan2.state",st);
 // 設定を保存して、プランを計算し直す印を付ける
+// 速報版（推定データ）と、予備の取得元（GameTora）で補ったものの目印
+const estTag=o=>o&&o.est?'<span class="esttag">推定</span>':o&&o.source==="GameTora"?'<span class="esttag gt">GT</span>':"";
 const saveS=()=>{LS.set("umaplan2.settings",S);planDirty=true};
 // 説明文（.ex）は普段は隠し、右上の「？ 説明」で表示を切り替える（設定に保存、再計算は不要）
 function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.getElementById("exBtn");if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false")}
@@ -829,11 +833,11 @@ $("#scenario").addEventListener("change",e=>{const prev=capsOf(scenario());st.sc
 const bestStyle=c=>STYLES.slice().sort((x,y)=>RANKS.indexOf(c.apt[x])-RANKS.indexOf(c.apt[y]))[0];
 function pickChara(title,onPick){
   const items=D.charas.map(c=>({c,search:`${c.name}${c.title}${c.nickname}`}));
-  openPicker({title,items,render:it=>`${pxChara(it.c,true)}<span><span class="t">${esc(it.c.title)}</span><span class="n pxn">${esc(it.c.name)}</span></span>`,onPick:it=>onPick(it.c)});
+  openPicker({title,items,render:it=>`${pxChara(it.c,true)}<span><span class="t">${esc(it.c.title)}${estTag(it.c)}</span><span class="n pxn">${esc(it.c.name)}</span></span>`,onPick:it=>onPick(it.c)});
 }
 function renderUma(){
   const ch=chara();
-  $("#charaPick").innerHTML=`${pxChara(ch)}<span><span class="t">${esc(ch.title)}</span><span class="n pxn">${esc(ch.name)}</span></span><span class="chg">変更 ›</span>`;
+  $("#charaPick").innerHTML=`${pxChara(ch)}<span><span class="t">${esc(ch.title)}${estTag(ch)}</span><span class="n pxn">${esc(ch.name)}</span></span><span class="chg">変更 ›</span>`;
   seg($("#styleSeg"),STYLES,st.style,v=>{st.style=v;st.apt=null;dirty();renderApt()});
   renderApt();
   ["spd","sta","pow","gut","wit"].forEach(k=>$("#st-"+k).value=st.stats[k]);
@@ -881,7 +885,7 @@ function renderDeckInto(wrap,arr,changed,recFn){
     const sk=cd?cardSkills(cd,farm,ft):[];
     const shown=farm?Math.max(10,sk.filter(o=>o.hit).length):10;
     d.innerHTML=`<div class="top"><span class="no">${i+1}</span><span style="font-weight:800;font-size:13px;white-space:nowrap">枠${i+1}${i===5?'<small style="font-size:10.5px;color:var(--muted);margin-left:3px">フレンド</small>':""}</span>${cd?`<span class="type" style="background:${typeColor(cd.type)}">${esc(cd.rarity)} ${esc(cd.type)}</span><button class="xbtn" type="button" data-clear aria-label="このカードを外す" title="外す">✕</button>`:""}</div>
-      <button class="pick" type="button">${cd?`${pxCard(cd)}<span style="min-width:0"><span class="t">${esc(cd.title)}</span><span class="n pxn">${esc(cd.name)}</span></span>`:`<span class="n" style="color:var(--muted)">カードを選ぶ</span>`}<span class="chg">${cd?"変更 ›":"選ぶ ›"}</span></button>
+      <button class="pick" type="button">${cd?`${pxCard(cd)}<span style="min-width:0"><span class="t">${esc(cd.title)}${estTag(cd)}</span><span class="n pxn">${esc(cd.name)}</span></span>`:`<span class="n" style="color:var(--muted)">カードを選ぶ</span>`}<span class="chg">${cd?"変更 ›":"選ぶ ›"}</span></button>
       <div class="chips">${sk.slice(0,shown).map(o=>`<span class="chip${o.s.rarity==="gold"?" gold":""}${o.hit?" fhit":""}" data-sid="${o.s.id}">${esc(o.s.name)}</span>`).join("")}${sk.length>shown?`<span class="chip">ほか${sk.length-shown}件</span>`:""}</div>
 `;
     wrap.appendChild(d);
@@ -911,7 +915,7 @@ function pickSupport(i,arr,changed,recFn){
   items.sort((a,b)=>(a.inDeck!=null)-(b.inDeck!=null));
   openPicker({title:`${i===5?"フレンド枠":"枠"+(i+1)}のカード`,items,placeholder:"名前・衣装・取れるスキル名で検索",
     filters:SUPPORT_FILTERS,
-    render:it=>`${pxCard(it.s,true)}<span><span class="t">${esc(it.s.title)}</span><span class="n pxn">${esc(it.s.name)}</span>${skLine(it)}${it.inDeck!=null?`<span class="indeck">${it.inDeck===i?"この枠に編成中":`編成中（${it.inDeck===5?"フレンド枠":"枠"+(it.inDeck+1)}）・選ぶとこの枠に移動`}</span>`:it.rec?`<span class="prec"><b>おすすめ</b> 新しく拾える因子：${it.rec.names.map(esc).join("・")}</span>`:""}</span>`,
+    render:it=>`${pxCard(it.s,true)}<span><span class="t">${esc(it.s.title)}${estTag(it.s)}</span><span class="n pxn">${esc(it.s.name)}</span>${skLine(it)}${it.inDeck!=null?`<span class="indeck">${it.inDeck===i?"この枠に編成中":`編成中（${it.inDeck===5?"フレンド枠":"枠"+(it.inDeck+1)}）・選ぶとこの枠に移動`}</span>`:it.rec?`<span class="prec"><b>おすすめ</b> 新しく拾える因子：${it.rec.names.map(esc).join("・")}</span>`:""}</span>`,
     onPick:it=>{const k=arr.indexOf(it.s.id);if(k>=0&&k!==i)arr[k]=null;arr[i]=it.s.id;changed()}});
 }
 
@@ -1968,6 +1972,8 @@ function renderSheet(p){
   const nMust=d.reps.filter(x=>x.tier==="must").length,nRec=d.reps.filter(x=>x.tier==="rec").length;
   const sumSum=`スタミナ${ok?(okNo?"OK":"回復でOK"):"−"+Math.round(m.deficit)}・加速${accOk?"OK":"不足"}`;
   const todos=[];
+  const estUsed=[p.ch,...p.deckCards].filter(x=>x&&x.est).map(x=>x.title+x.name);
+  if(estUsed.length)todos.push(["warn",`速報版の推定データを使っています（${estUsed.map(esc).join("・")}）。正式なデータが入ると結果が変わることがあります`,"",""]);
   if(!p.deckCards.length)todos.push(["ng","デッキが未設定です","デッキを選ぶ","step:deck"]);
   if(!ok)todos.push(["ng",`スタミナが約${Math.round(m.deficit)}足りません（持久力温存が起きる）`,"回復スキルを確保",d.guide.length?"guide":"design"]);
   else if(!okNo)todos.push(["warn","回復スキルを取れば持久力温存を避けられます","取る回復を確認","loadout"]);
@@ -1975,7 +1981,7 @@ function renderSheet(p){
   if(pinMiss)todos.push(["ng",`必ず取るに指定した ${L.pinMissing.map(esc).join("・")} が取れません`,"指定を確認","factors"]);
   if(D.relation&&!st.inherit.length)todos.push(["warn","継承固有がまだ選ばれていません","継承固有を選ぶ","design"]);
   const warnIk=!ok,warnIn=!accOk||pinMiss;
-  const todoHtml=`<div class="todo"><div class="todo-h">${todos.some(t=>t[0]==="ng")?"次にやること":todos.length?"確認しておくこと":"準備OK"}</div>${todos.length?`<ul>${todos.map(([lv,t,btn,j])=>`<li class="td-${lv}"><span>${t}</span><button type="button" class="btn sm" data-jump="${j}">${btn} →</button></li>`).join("")}</ul>`:`<p class="todo-ok">大きな問題はありません。「おすすめのスキル構成」の順に取っていけばOKです。<button type="button" class="btn sm" data-jump="loadout">スキル構成を見る →</button></p>`}</div>`;
+  const todoHtml=`<div class="todo"><div class="todo-h">${todos.some(t=>t[0]==="ng")?"次にやること":todos.length?"確認しておくこと":"準備OK"}</div>${todos.length?`<ul>${todos.map(([lv,t,btn,j])=>`<li class="td-${lv}"><span>${t}</span>${btn?`<button type="button" class="btn sm" data-jump="${j}">${btn} →</button>`:""}</li>`).join("")}</ul>`:`<p class="todo-ok">大きな問題はありません。「おすすめのスキル構成」の順に取っていけばOKです。<button type="button" class="btn sm" data-jump="loadout">スキル構成を見る →</button></p>`}</div>`;
   const dd=new Date(),ds=`${dd.getFullYear()}/${dd.getMonth()+1}/${dd.getDate()}`;
   const stat=[["spd","スピード"],["sta","スタミナ"],["pow","パワー"],["gut","根性"],["wit","賢さ"]];
   const full=st.inherit.length>=6;
@@ -2257,7 +2263,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=eb12c20a60",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=4cb12d4a36",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
