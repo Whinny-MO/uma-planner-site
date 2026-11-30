@@ -543,7 +543,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       <div class="seg" id="witSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>2回発動するスキル</h2></div><div class="card-b">
-      <p class="hint">弧線のプロフェッサー・ハヤテ一文字などクールタイムが短いスキル（基準30秒×距離/1000）は、コーナーや直線ごとに発動のチャンスがあり、長いレースでは2回発動することがあります。反映すると、1回目は最初の区間、2回目以降はクールタイムが明けた次の区間で発動するとして計算します。U-toolsは1回だけで計算しているため、反映しないほうがU-toolsの値に近くなります。</p>
+      <p class="hint">弧線のプロフェッサー・コーナー巧者○など「どこかのコーナー」で発動し、クールタイムが短いスキル（基準30秒×距離/1000）は、レース前にコーナーへ最大4か所の発動ポイントが置かれるため、長いレースでは2回発動することがあります。反映すると、この配置をランダムに試して平均します。U-toolsは1回だけで計算しているため、反映しないほうがU-toolsの値に近くなります。</p>
       <div class="seg" id="refireSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>抽選で発動するスキル</h2></div><div class="card-b">
@@ -583,7 +583,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
   </section>
 </div>
 
-<script src="engine/umasim.js?v=4b5c453328"></script>
+<script src="engine/umasim.js?v=e27da3c695"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -2181,7 +2181,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=cc14090b7a",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=2d95140e9e",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);

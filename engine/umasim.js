@@ -233,7 +233,7 @@
   function groupRegion(ctx, group) {
     const { D, phaseIv } = ctx;
     let region = [[0, D]];
-    let random = false;
+    let random = false, allCorner = false;
     let unknown = [];
     let prob = 1;
     let ft = false, dep = false;
@@ -293,7 +293,7 @@
           case "phase_firstquarter": { const [a, b] = phaseIv[v]; lim([[a, a + (b - a) / 4]]); break; }
           case "up_slope_random_later_half": lim(intersect(ivs(ctx.ups), [[D / 2, D]])); random = true; break;
           case "corner_random": lim(ivs(ctx.corners.filter((c) => c[2] === v))); random = true; break;
-          case "all_corner_random": lim(ivs(ctx.corners)); random = true; break;
+          case "all_corner_random": lim(ivs(ctx.corners)); random = true; allCorner = true; break;
           case "corner":
             if ((sign === "!=" && v === 0) || (sign === ">=" && v >= 1)) lim(ivs(ctx.corners));
             else if (sign === "==" && v === 0) lim(complement(ivs(ctx.corners), D));
@@ -402,7 +402,7 @@
     // 1人走行では判定できない条件（進路変更・追い抜き・残り体力など）が付いていて、発動位置が決まっていないものは、
     // 範囲の先頭（レース開始直後など）で発動する扱いにすると強く出すぎるので、範囲のどこかでランダムに発動する扱いにする
     if (unknown.length && !random && !ft && !dep) random = true;
-    return { region, random, unknown, prob, ft, posKeys, dep };
+    return { region, random, allCorner, unknown, prob, ft, posKeys, dep };
   }
 
   // スキル1つ分の「発動予定」を作る。frac は 0〜1（ランダム位置のどこで発動するか）
@@ -449,18 +449,32 @@
       seen.add(sig);
       plan.sig = sig;
       out.push(plan);
-      // クールタイムが短いスキル（30秒×距離/1000 など）は、コーナー・直線ごとの発動ポイントで2回目以降も発動しうる。
-      // 発動ポイントは区間ごとに1つ（区間内のランダムな位置）。前回の発動からクールタイム分の距離が空いていれば再発動とする
-      if (ctx.opts.refire !== false && r.random && p.cooldownTime > 0 && r.region.length > 1 && plan.dur > 0) {
-        const cdSec = (p.cooldownTime / 10000) * (ctx.D / 1000);
-        const vEst = 20 - (ctx.D - 2000) / 1000; // 基準速度（m/s）で、クールタイムを距離に直す
-        const cdDist = cdSec * vEst;
-        if (cdDist < ctx.D) {
-          // 区間ごとの発動ポイントを前から順にたどる（1回目は最初の区間、以降はクールタイムが明けた次の区間）
-          const pts = r.region.map(([a, b]) => a + frac * (b - a));
-          const fires = [pts[0]];
-          for (const q of pts.slice(1)) if (q >= fires[fires.length - 1] + cdDist) fires.push(q);
-          if (fires.length > 1) { plan.pos = fires[0]; for (const q of fires.slice(1)) out.push({ ...plan, pos: q, alts: [], refire: true }); }
+      // クールタイムが短いスキル（基準30秒×距離/1000）は、「どこかのコーナー」の発動ポイントが複数あるため2回以上発動しうる。
+      // ゲームの仕組み（all_corner_random）：レース前に最大4つの発動ポイントを置く。コーナーを長さに関係なく等確率で1つ選び、その中の
+      // ランダムな位置に置く→そのコーナーの残り（10m以上あれば）と、それより後のコーナーを候補にして繰り返す。
+      // 最初のポイントで発動し、クールタイムが明けたあとのポイントで再発動する。frac を種にして配置を決める（サンプルごとに違う配置）
+      // ※「どこかの直線」（straight_random）は直線を1つ選んで1か所だけなので、2回は発動しない
+      if (ctx.opts.refire !== false && r.allCorner && p.cooldownTime > 0 && plan.dur > 0) {
+        let seed = (Math.floor(frac * 1e6) * 2654435761) >>> 0;
+        const rnd = () => { seed = (seed + 0x6d2b79f5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+        let cand = ivs(ctx.corners).map(([a, b]) => [a, b]);
+        const trig = [];
+        while (trig.length < 4 && cand.length) {
+          const k = Math.floor(rnd() * cand.length);
+          const [a, b] = cand[k];
+          const q = a + rnd() * Math.max(0, b - a - 10);
+          trig.push(q);
+          const rest = b - (q + 10) >= 10 ? [[q + 10, b]] : [];
+          cand = [...rest, ...cand.slice(k + 1)];
+        }
+        const inR = trig.filter((q) => r.region.some(([a, b]) => q >= a && q <= b));
+        if (inR.length) {
+          const cdSec = (p.cooldownTime / 10000) * (ctx.D / 1000);
+          const cdDist = cdSec * (20 - (ctx.D - 2000) / 1000); // 基準速度（m/s）でクールタイムを距離に直す
+          const fires = [inR[0]];
+          for (const q of inR.slice(1)) if (q >= fires[fires.length - 1] + cdDist) fires.push(q);
+          plan.pos = fires[0];
+          for (const q of fires.slice(1)) out.push({ ...plan, pos: q, alts: [], refire: true });
         }
       }
     }
