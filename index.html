@@ -375,6 +375,9 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .farm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .gopt .gs{color:var(--muted)}
 .hideEx .ex{display:none!important}
+.list{min-width:0}.list .opt{min-width:0;max-width:100%}
+.crsk{display:block;max-width:100%;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crv{margin-left:auto;flex:0 0 auto;text-align:right;display:grid;line-height:1.1}.crv b{font-size:16px}.crv small{font-size:10.5px;color:var(--muted)}
 .esttag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:#e7a51b;color:#fff;vertical-align:middle}
 .esttag.gt{background:var(--muted)}
 .exbtn{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:0 12px;cursor:pointer}
@@ -759,8 +762,8 @@ function openChangelog(){
 }
 
 /* ---------- 選択シート（検索付き） ---------- */
-function openPicker({title,items,filters,render,onPick,placeholder}){
-  const {bg,close}=openSheet(title,`<input id="pkq" placeholder="${esc(placeholder||"名前・衣装・愛称で検索")}" autocomplete="off">${filters?'<div class="seg sm" id="pkf"></div>':""}<div class="list" id="pkl"></div>`);
+function openPicker({title,items,filters,render,onPick,placeholder,note}){
+  const {bg,close}=openSheet(title,`<input id="pkq" placeholder="${esc(placeholder||"名前・衣装・愛称で検索")}" autocomplete="off">${filters?'<div class="seg sm" id="pkf"></div>':""}<p class="hint" id="pkn"${note?"":" hidden"}>${note||""}</p><div class="list" id="pkl"></div>`);
   let f=filters?filters.opts[0]:null;
   const draw=()=>{const q=kanaKey(bg.querySelector("#pkq").value.trim());
     const hits=items.filter(it=>(!q||kanaKey(it.search+(READ_EXTRA[it.s?it.s.name:it.c?it.c.name:""]||"")).includes(q))&&(!filters||f===filters.opts[0]||filters.test(it,f))).slice(0,60);
@@ -769,6 +772,8 @@ function openPicker({title,items,filters,render,onPick,placeholder}){
   if(filters)seg(bg.querySelector("#pkf"),filters.opts,f,v=>{f=v;draw()});
   bg.querySelector("#pkq").addEventListener("input",draw);
   draw();
+  // 並び順や注記をあとから差し替える（重い計算の結果が出たとき）
+  return{bg,close,update(newItems,newNote){if(newItems)items=newItems;const n=bg.querySelector("#pkn");if(newNote!=null){n.innerHTML=newNote;n.hidden=!newNote}if(document.body.contains(bg))draw()}};
 }
 
 /* ---------- 1. レース ---------- */
@@ -831,9 +836,37 @@ $("#scenario").addEventListener("change",e=>{const prev=capsOf(scenario());st.sc
 /* ---------- 2. ウマ娘 ---------- */
 // 適性がいちばん高い脚質
 const bestStyle=c=>STYLES.slice().sort((x,y)=>RANKS.indexOf(c.apt[x])-RANKS.indexOf(c.apt[y]))[0];
+// ===== ウマ娘選びの並び：選んだレースで、各ウマ娘の所持スキル（固有・初期・覚醒、進化は強い方）だけの獲得バ身の合計 =====
+// 脚質は各ウマ娘の得意な脚質、適性はすべてA、ステータスはプランの目標ステータスで計算（U-tools の「有効スキル」のキャラ別に近い単純比較）
+let CR_CACHE={key:"",scores:null};
+function charaRankKey(){return JSON.stringify([st.courseId,st.ground,st.weather,st.season,st.stats,st.mood,S.posStyle,S.frontStrict,S.witBoost,S.refire])}
+async function charaScores(onProgress){
+  const key=charaRankKey();if(CR_CACHE.key===key&&CR_CACHE.scores)return CR_CACHE.scores;
+  const c=course(),ctxs={},bases={},memo={};
+  const comp={posMode:S.posStyle?"style":"prob",frontStrict:S.frontStrict!==false,witBoost:S.witBoost!==false,refire:S.refire!==false};
+  for(const sty of STYLES){ctxs[sty]=UmaSim.buildContext({course:c,cond:{ground:st.ground,weather:st.weather,season:st.season},uma:{style:sty,stats:st.stats,apt:{dist:"A",surf:"A",style:"A"},mood:st.mood},options:comp});bases[sty]=UmaSim.run(ctxs[sty],[])}
+  const val=(id,sty)=>{const k=id+"|"+sty;if(k in memo)return memo[k];const s=SK[id];let v=0;
+    if(s){try{const r=UmaSim.skillBashin(ctxs[sty],s,{base:bases[sty],samples:4});v=r.ok?Math.max(0,r.mean):0}catch(e){v=0}}return memo[k]=v};
+  const scores={};
+  for(let i=0;i<D.charas.length;i++){const ch=D.charas[i],sty=bestStyle(ch);
+    const ids=[...new Set([ch.uniqueSkillId,...(ch.awakeningSkillIds||[])].filter(Boolean))];
+    let total=0;const parts=[];
+    for(const id of ids){let v=val(id,sty),nm=SK[id]?SK[id].name:id;
+      for(const u of (ch.upgrades||[]).filter(u=>u.baseId===id)){const ev=val(u.skillId,sty);if(ev>v){v=ev;nm=SK[u.skillId]?SK[u.skillId].name:nm}}
+      total+=v;if(v>=0.05)parts.push([nm,v])}
+    scores[ch.id]={total,style:sty,parts:parts.sort((a,b)=>b[1]-a[1])};
+    if(i%12===11){onProgress&&onProgress((i+1)/D.charas.length);await new Promise(r=>setTimeout(r,0))}}
+  CR_CACHE={key,scores};return scores;
+}
 function pickChara(title,onPick){
-  const items=D.charas.map(c=>({c,search:`${c.name}${c.title}${c.nickname}`}));
-  openPicker({title,items,render:it=>`${pxChara(it.c,true)}<span><span class="t">${esc(it.c.title)}${estTag(it.c)}</span><span class="n pxn">${esc(it.c.name)}</span></span>`,onPick:it=>onPick(it.c)});
+  const base=D.charas.map(c=>({c,search:`${c.name}${c.title}${c.nickname}`}));
+  const c=course();
+  const render=it=>{const sc=it.score;return `${pxChara(it.c,true)}<span style="min-width:0;flex:1 1 0;overflow:hidden"><span class="t">${esc(it.c.title)}${estTag(it.c)}</span><span class="n pxn">${esc(it.c.name)}</span>${sc?`<span class="crsk">${sc.parts.slice(0,3).map(([n,v])=>`${esc(n)} ${v.toFixed(2)}`).join("・")||"このレースで効くスキルなし"}</span>`:""}</span>${sc?`<span class="crv"><b>${sc.total.toFixed(2)}</b><small>バ身・${esc(sc.style)}</small></span>`:""}`};
+  const filters={opts:["すべて",...STYLES],test:(it,f)=>it.score?it.score.style===f:bestStyle(it.c)===f};
+  const pk=openPicker({title,items:base,filters,render,onPick:it=>onPick(it.c),note:`${esc(c.track)}${c.dist}mで、所持スキルの獲得バ身を計算中…`});
+  charaScores(r=>pk.update(null,`${esc(c.track)}${c.dist}mで、所持スキルの獲得バ身を計算中…${Math.round(r*100)}%`)).then(sc=>{
+    const items=base.map(it=>({...it,score:sc[it.c.id]})).sort((a,b)=>b.score.total-a.score.total);
+    pk.update(items,`${esc(c.track)} ${esc(c.surface)}${c.dist}m・目標ステータスで、所持スキル（固有・初期・覚醒、進化は強い方）の獲得バ身の合計が多い順。脚質は各ウマ娘の得意な脚質、適性はすべてAとして単純比較しています。`)});
 }
 function renderUma(){
   const ch=chara();
@@ -2263,7 +2296,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=affdc36b07",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=23cea51331",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
