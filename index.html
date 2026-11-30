@@ -358,6 +358,18 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .gopt .gs{color:var(--muted)}
 .hideEx .ex{display:none!important}
 .exbtn{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:0 12px;cursor:pointer}
+@media (max-width:440px){.appbar p{display:none}.appbar .in>div:nth-child(2){min-width:0}.appbar h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exbtn{padding:0 10px}}
+@media (max-width:360px){.appbar h1{font-size:16px}}
+.exbtn.gear{margin-left:0;padding:0;width:44px;display:grid;place-items:center}
+.setTop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.setTop h2{margin:0;font-size:18px}
+.advSet{margin-top:14px}
+.advSet>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:14px;background:#fff;box-shadow:0 2px 0 var(--line);font-weight:800;font-size:15px}
+.advSet>summary::-webkit-details-marker{display:none}
+.advSet>summary::after{content:"▼";margin-left:auto;font-size:11px;color:var(--muted)}
+.advSet[open]>summary::after{content:"▲"}
+.advSet>summary small{font-weight:600;color:var(--muted);font-size:12px}
+.advSet .card{margin-top:12px}
 .exbtn[aria-pressed="true"]{background:#fff;color:var(--green-d)}
 .foot{font-size:11.5px;color:var(--muted);border-top:2px dashed var(--line);padding-top:8px;margin:0}
 #exportOut img{border-radius:12px;margin-top:8px;box-shadow:0 2px 0 var(--line)}
@@ -371,6 +383,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f9a22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/></svg></div>
   <div><h1>ウマ娘 育成プランナー</h1><p>レース条件・ウマ娘・デッキから育成方針を1枚にまとめます</p></div>
   <button class="exbtn" id="exBtn" type="button" aria-pressed="false" title="説明文の表示・非表示">？ 説明</button>
+  <button class="exbtn gear" id="gearBtn" type="button" aria-pressed="false" aria-label="設定" title="設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </div></header>
 
 <div class="in">
@@ -383,7 +396,6 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
     <button class="tab" data-step="farm"><span class="no">5</span>因子周回</button>
     <button class="tab" data-step="team"><span class="no">6</span>チーム</button>
     <button class="tab" data-step="verify"><span class="no">7</span>サポカ検証</button>
-    <button class="tab" data-step="settings"><span class="no">8</span>設定</button>
   </div></nav>
 
   <section class="panel" id="p-race">
@@ -516,21 +528,11 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
   </section>
 
   <section class="panel" id="p-settings" hidden>
+    <div class="setTop"><button class="btn" type="button" id="setBack">← 戻る</button><h2>設定</h2></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>判定の基準</h2></div><div class="card-b">
       <p class="hint ex">期待バ身（獲得バ身×発動率）で振り分けます。</p>
       <div class="grid2" id="coefInputs"></div>
       <div class="btnrow"><button class="btn" id="btnResetS">初期値に戻す</button></div>
-    </div></div>
-    <div class="card"><div class="card-h"><span class="mk"></span><h2>位置取りによる体力消費</h2></div><div class="card-b">
-      <p class="hint ex">位置取り争い（逃げ同士、150m地点から根性で決まる時間、消費1.4倍）は公開資料の式で計算します。リード確保（区間11〜15、2秒ごとに20%で発動）は、脚質係数（逃げ1.0・先行0.8・差し0.8）と距離係数を掛けますが、1回あたりの消費の基準値は式が公開されていないため、下の値を仮に使います。ポジションキープなどそのほかの位置取りの消費は、序盤〜中盤の消費に脚質ごとの割合で上乗せします。初期値（基準値35・上乗せ17%）は、神ゲー攻略の2026年7月チャンミ（中山3600m）の目標値（スタミナ1700で、先行は金回復2個＋白回復2個、追込は金回復1個＋白回復3個）に合うように合わせた仮の値です。</p>
-      <div class="grid2">
-        <label class="f">リード確保1回の消費の基準値（仮）<input type="number" step="1" min="0" id="slBase"></label>
-      </div>
-      <div class="grid2" id="posExtraInputs"></div>
-    </div></div>
-    <div class="card"><div class="card-h"><span class="mk"></span><h2>持久力温存の安全マージン</h2></div><div class="card-b">
-      <p class="hint ex">オンにすると、温存を避けるのに必要な体力を「完走に要る体力×1.04×1.05」で判定します（ウマ娘スタミナ計算機βの通常モードと同じ考え方）。オフは×1.0375（資料の範囲の中央値）です。</p>
-      <div class="seg" id="safeSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>継承進化</h2></div><div class="card-b">
       <p class="hint ex">ステイゴールド・エピファネイア・ラインクラフトなど一部のウマ娘は、自分で所持していて直親（親）にすると、継承固有が強化版に進化します（祖父母やフレンドから借りた因子では進化しません）。使う設定では、継承固有の候補を進化後の効果で評価し「継承進化」と表示します。</p>
@@ -549,6 +551,18 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
     <div class="card"><div class="card-h"><span class="mk"></span><h2>2回発動するスキル</h2></div><div class="card-b">
       <p class="hint ex">弧線のプロフェッサー・コーナー巧者○など「どこかのコーナー」で発動し、クールタイムが短いスキル（基準30秒×距離/1000）は、レース前にコーナーへ最大4か所の発動ポイントが置かれるため、長いレースでは2回発動することがあります。反映すると、この配置をランダムに試して平均します。U-toolsは1回だけで計算しているため、反映しないほうがU-toolsの値に近くなります。</p>
       <div class="seg" id="refireSeg"></div>
+    </div></div>
+    <details class="advSet" id="advSet"><summary>詳細設定 <small>計算モデルの細かい調整</small></summary>
+    <div class="card"><div class="card-h"><span class="mk"></span><h2>位置取りによる体力消費</h2></div><div class="card-b">
+      <p class="hint ex">位置取り争い（逃げ同士、150m地点から根性で決まる時間、消費1.4倍）は公開資料の式で計算します。リード確保（区間11〜15、2秒ごとに20%で発動）は、脚質係数（逃げ1.0・先行0.8・差し0.8）と距離係数を掛けますが、1回あたりの消費の基準値は式が公開されていないため、下の値を仮に使います。ポジションキープなどそのほかの位置取りの消費は、序盤〜中盤の消費に脚質ごとの割合で上乗せします。初期値（基準値35・上乗せ17%）は、神ゲー攻略の2026年7月チャンミ（中山3600m）の目標値（スタミナ1700で、先行は金回復2個＋白回復2個、追込は金回復1個＋白回復3個）に合うように合わせた仮の値です。</p>
+      <div class="grid2">
+        <label class="f">リード確保1回の消費の基準値（仮）<input type="number" step="1" min="0" id="slBase"></label>
+      </div>
+      <div class="grid2" id="posExtraInputs"></div>
+    </div></div>
+    <div class="card"><div class="card-h"><span class="mk"></span><h2>持久力温存の安全マージン</h2></div><div class="card-b">
+      <p class="hint ex">オンにすると、温存を避けるのに必要な体力を「完走に要る体力×1.04×1.05」で判定します（ウマ娘スタミナ計算機βの通常モードと同じ考え方）。オフは×1.0375（資料の範囲の中央値）です。</p>
+      <div class="seg" id="safeSeg"></div>
     </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>抽選で発動するスキル</h2></div><div class="card-b">
       <p class="hint ex">「ごくまれに」発動するスキル（やまっけ・ラッキーセブンなど、抽選の確率が50%未満のもの）は、期待値では少し得でも、多くのレースで何も起きません。外す設定では、おすすめのスキル構成と因子化の候補に入れません（スキル判定の一覧には期待値のまま表示します）。</p>
@@ -580,6 +594,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       </div>
       <p class="hint ex">上昇量の上限は計算式が分かっていないため、自分で値を決めて入れます。係数は、伸びを見せるスキルの効果が加速度に何割効くかで、仮実装では約0.1とされています。</p>
     </div></div>
+    </details>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>データ</h2></div><div class="card-b">
       <p class="hint" id="dataInfo"></p>
       <p class="hint ex">獲得バ身は、1人で走らせたときのスキルあり・なしの差から計算しています。コースの補正ステータス・掛かり・下り坂加速・賢さによる速度の揺らぎは期待値で反映しています。位置取り争い・リード確保の体力消費は「位置取りによる体力消費」の設定で反映し、ブロックは含みません。順位や前後の距離が条件のスキルは条件を満たしたものとして、人気・枠番・脚質構成が条件のスキルは「出走の想定」の入力に従って計算します。</p>
@@ -688,8 +703,15 @@ function setStep(name){
   if(name==="verify"&&D)renderVerify();
   if(name==="plan"&&D)computeAndRender();
   if(name==="settings")renderSettings();
+  $("#gearBtn").setAttribute("aria-pressed",name==="settings"?"true":"false");
+  if(name!=="settings")lastStep=name;
   window.scrollTo({top:0});
 }
+let lastStep="race";
+$("#gearBtn").addEventListener("click",()=>setStep($("#p-settings").hidden?"settings":lastStep));
+$("#setBack").addEventListener("click",()=>setStep(lastStep));
+try{$("#advSet").open=localStorage.getItem("umaplan2.advSet")==="1"}catch(e){}
+$("#advSet").addEventListener("toggle",()=>{try{localStorage.setItem("umaplan2.advSet",$("#advSet").open?"1":"0")}catch(e){}});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setStep(b.dataset.step)));
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setStep(b.dataset.go)));
 const dirty=()=>{planDirty=true;persist();if(D)renderPresets()};
@@ -2189,7 +2211,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=0906e3a100",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=64a9cc5b2c",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
