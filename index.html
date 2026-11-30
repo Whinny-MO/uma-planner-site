@@ -849,11 +849,13 @@ async function charaScores(onProgress){
     if(s){try{const r=UmaSim.skillBashin(ctxs[sty],s,{base:bases[sty],samples:4});v=r.ok?Math.max(0,r.mean):0}catch(e){v=0}}return memo[k]=v};
   const scores={};
   for(let i=0;i<D.charas.length;i++){const ch=D.charas[i],sty=bestStyle(ch);
-    const ids=[...new Set([ch.uniqueSkillId,...(ch.awakeningSkillIds||[])].filter(Boolean))];
+    // U-tools のキャラ別と同じく、そのウマ娘だけのスキル（固有＋進化スキル）で比べる。同じ元スキルから分かれる進化は強い方1つ
     let total=0;const parts=[];
-    for(const id of ids){let v=val(id,sty),nm=SK[id]?SK[id].name:id;
-      for(const u of (ch.upgrades||[]).filter(u=>u.baseId===id)){const ev=val(u.skillId,sty);if(ev>v){v=ev;nm=SK[u.skillId]?SK[u.skillId].name:nm}}
-      total+=v;if(v>=0.05)parts.push([nm,v])}
+    const add=(v,nm)=>{total+=v;parts.push([nm,v])};
+    if(ch.uniqueSkillId)add(val(ch.uniqueSkillId,sty),SK[ch.uniqueSkillId]?SK[ch.uniqueSkillId].name:ch.uniqueSkillId);
+    for(const b of [...new Set((ch.upgrades||[]).map(u=>u.baseId))]){let v=-1,nm="";
+      for(const u of ch.upgrades.filter(u=>u.baseId===b)){const ev=val(u.skillId,sty);if(ev>v){v=ev;nm=SK[u.skillId]?SK[u.skillId].name:u.skillId}}
+      add(Math.max(0,v),nm)}
     scores[ch.id]={total,style:sty,parts:parts.sort((a,b)=>b[1]-a[1])};
     if(i%12===11){onProgress&&onProgress((i+1)/D.charas.length);await new Promise(r=>setTimeout(r,0))}}
   CR_CACHE={key,scores};return scores;
@@ -861,12 +863,12 @@ async function charaScores(onProgress){
 function pickChara(title,onPick){
   const base=D.charas.map(c=>({c,search:`${c.name}${c.title}${c.nickname}`}));
   const c=course();
-  const render=it=>{const sc=it.score;return `${pxChara(it.c,true)}<span style="min-width:0;flex:1 1 0;overflow:hidden"><span class="t">${esc(it.c.title)}${estTag(it.c)}</span><span class="n pxn">${esc(it.c.name)}</span>${sc?`<span class="crsk">${sc.parts.slice(0,3).map(([n,v])=>`${esc(n)} ${v.toFixed(2)}`).join("・")||"このレースで効くスキルなし"}</span>`:""}</span>${sc?`<span class="crv"><b>${sc.total.toFixed(2)}</b><small>バ身・${esc(sc.style)}</small></span>`:""}`};
+  const render=it=>{const sc=it.score;return `${pxChara(it.c,true)}<span style="min-width:0;flex:1 1 0;overflow:hidden"><span class="t">${esc(it.c.title)}${estTag(it.c)}</span><span class="n pxn">${esc(it.c.name)}</span>${sc?`<span class="crsk">${sc.parts.map(([n,v])=>`${esc(n)} ${v.toFixed(2)}`).join("・")}</span>`:""}</span>${sc?`<span class="crv"><b>${sc.total.toFixed(2)}</b><small>バ身・${esc(sc.style)}</small></span>`:""}`};
   const filters={opts:["すべて",...STYLES],test:(it,f)=>it.score?it.score.style===f:bestStyle(it.c)===f};
-  const pk=openPicker({title,items:base,filters,render,onPick:it=>onPick(it.c),note:`${esc(c.track)}${c.dist}mで、所持スキルの獲得バ身を計算中…`});
-  charaScores(r=>pk.update(null,`${esc(c.track)}${c.dist}mで、所持スキルの獲得バ身を計算中…${Math.round(r*100)}%`)).then(sc=>{
+  const pk=openPicker({title,items:base,filters,render,onPick:it=>onPick(it.c),note:`${esc(c.track)}${c.dist}mで、固有・進化スキルの獲得バ身を計算中…`});
+  charaScores(r=>pk.update(null,`${esc(c.track)}${c.dist}mで、固有・進化スキルの獲得バ身を計算中…${Math.round(r*100)}%`)).then(sc=>{
     const items=base.map(it=>({...it,score:sc[it.c.id]})).sort((a,b)=>b.score.total-a.score.total);
-    pk.update(items,`${esc(c.track)} ${esc(c.surface)}${c.dist}m・目標ステータスで、所持スキル（固有・初期・覚醒、進化は強い方）の獲得バ身の合計が多い順。脚質は各ウマ娘の得意な脚質、適性はすべてAとして単純比較しています。`)});
+    pk.update(items,`${esc(c.track)} ${esc(c.surface)}${c.dist}m・目標ステータスで、そのウマ娘だけのスキル（固有＋進化スキル）の獲得バ身の合計が多い順（U-toolsのキャラ別と同じ数え方）。脚質は各ウマ娘の得意な脚質、適性はすべてAとして単純比較しています。`)});
 }
 function renderUma(){
   const ch=chara();
@@ -2296,7 +2298,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=23cea51331",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=5d10e404af",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
