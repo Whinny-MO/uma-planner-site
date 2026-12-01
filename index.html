@@ -852,7 +852,8 @@ async function charaScores(onProgress){
   // U-tools と同じく期待値＝平均×発動率（賢さで決まる。固有は100%）
   const rate=UmaSim.activationRate(ctxs[STYLES[0]]);
   const scores={};
-  for(let i=0;i<D.charas.length;i++){const ch=D.charas[i],sty=bestStyle(ch);
+  const RK=["S","A","B","C","D","E","F","G"];
+  const scoreAs=(ch,sty)=>{
     // U-tools のキャラ別と同じく、そのウマ娘だけのスキル（固有＋進化スキル）で比べる。同じ元スキルから分かれる進化は強い方1つ
     // 進化スキルがこのレースで発動しないときは、元の（下位の）スキルで数える。それも発動しなければ数えない
     let total=0;const parts=[];
@@ -862,7 +863,13 @@ async function charaScores(onProgress){
       const evs=ch.upgrades.filter(u=>u.baseId===b).map(u=>({id:u.skillId,...res(u.skillId,sty)})).filter(x=>x.ok).sort((x,y)=>y.v-x.v);
       if(evs.length){add(evs[0].v*rate,nameOf(evs[0].id));continue}
       const r=res(b,sty);if(r.ok)add(r.v*rate,nameOf(b)+"（進化前）")}
-    scores[ch.id]={total,style:sty,parts:parts.sort((a,b)=>b[1]-a[1])};
+    return {total,style:sty,parts:parts.sort((a,b)=>b[1]-a[1])};
+  };
+  for(let i=0;i<D.charas.length;i++){const ch=D.charas[i];
+    // 脚質適性がいちばん高い脚質が複数ある（差しA・追込A など）ときは、それぞれで計算して高い方を採る
+    const top=Math.min(...STYLES.map(x=>RK.indexOf(ch.apt[x])));
+    const cands=STYLES.filter(x=>RK.indexOf(ch.apt[x])===top);
+    scores[ch.id]=cands.map(x=>scoreAs(ch,x)).sort((a,b)=>b.total-a.total)[0];
     if(i%12===11){onProgress&&onProgress((i+1)/D.charas.length);await new Promise(r=>setTimeout(r,0))}}
   CR_CACHE={key,scores};return scores;
 }
@@ -2304,7 +2311,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=afb03214f9",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=a050e418a5",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
