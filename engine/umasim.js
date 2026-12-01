@@ -60,6 +60,11 @@
     for (let i = 0; i < style; i++) ahead += others[order[i]] || 0;
     const same = others[me] || 0;
     const N = 1 + order.reduce((a, k) => a + (others[k] || 0), 0);
+    // 差し・追込は後方で入り混じる（追込が差しより前、差しが最後方になることも多い）ので、先行より後ろの全体を範囲にする
+    if (style >= 2) {
+      const backLo = 1 + (others["逃げ"] || 0) + (others["先行"] || 0);
+      return { N, lo: Math.min(ahead + 1, backLo), hi: N, assumed: !(field && field.counts) };
+    }
     return { N, lo: ahead + 1, hi: ahead + 1 + same, assumed: !(field && field.counts) };
   }
   // 順位や前後の状況が条件のものの成立確率（目安）。分からないものは null
@@ -243,8 +248,10 @@
       // 値を持たない補助キー
       if (Array.isArray(list) && !list.length) {
         if (key === "notCorner") lim(complement(ivs(ctx.corners), D));
-        else if (key === "finalCornerOver" && ctx.finalCorner) lim([[ctx.finalCorner[1], D]]);
-        else if (key === "notFinalCorner" && ctx.finalCorner) lim(complement([[ctx.finalCorner[0], ctx.finalCorner[1]]], D));
+        // 「最終コーナー以降」は最終コーナーに入ったところから（最終直線だけではない）
+        else if (key === "finalCornerOver" && ctx.finalCorner) lim([[ctx.finalCorner[0], D]]);
+        // 「最終コーナーではないコーナー」：最終コーナー以外のコーナーの中だけ（直線は含まない）
+        else if (key === "notFinalCorner" && ctx.finalCorner) lim(ivs(ctx.corners).filter(([a]) => a < ctx.finalCorner[0]));
         else if (key === "finalStraight") lim([ctx.lastStraight]);
         else if (key === "changeOrderUp" || key === "changeOrderDown") { const pp = positionProb(ctx, key, "==", 1); prob *= pp; posKeys.push(key); random = true; }
         else if (key === "nobodySameRunningStyle") {
