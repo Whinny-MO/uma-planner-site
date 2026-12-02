@@ -375,6 +375,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .farm{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .gopt .gs{color:var(--muted)}
 .hideEx .ex{display:none!important}
+.pxi{object-fit:cover;padding:0!important;background:#fff;image-rendering:auto}
 .list{min-width:0}.list .opt{min-width:0;max-width:100%}
 .crsk{display:block;max-width:100%;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .crv{margin-left:auto;flex:0 0 auto;text-align:right;display:grid;line-height:1.1}.crv b{font-size:16px}.crv small{font-size:10.5px;color:var(--muted)}
@@ -618,6 +619,11 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
       <p class="hint ex">上昇量の上限は計算式が分かっていないため、自分で値を決めて入れます。係数は、伸びを見せるスキルの効果が加速度に何割効くかで、仮実装では約0.1とされています。</p>
     </div></div>
     </details>
+    <div class="card"><div class="card-h"><span class="mk"></span><h2>アイコン画像（この端末だけ）</h2></div><div class="card-b">
+      <p class="hint ex">アイコン画像のファイル（uma-icons.json）を読み込むと、育成ウマ娘の頭文字アイコンの代わりに画像を表示します。画像はこの端末のブラウザの中にだけ保存され、どこにもアップロードされません。</p>
+      <p class="hint" id="iconStat">読み込んでいません</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="cursor:pointer">ファイルを選ぶ<input type="file" id="iconFile" accept=".json,application/json" hidden></label><button class="btn" type="button" id="iconClear">消す</button></div>
+    </div></div>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>データ</h2></div><div class="card-b">
       <p class="hint" id="dataInfo"></p>
       <p class="hint ex">獲得バ身は、1人で走らせたときのスキルあり・なしの差から計算しています。コースの補正ステータス・掛かり・下り坂加速・賢さによる速度の揺らぎは期待値で反映しています。位置取り争い・リード確保の体力消費は「位置取りによる体力消費」の設定で反映し、ブロックは含みません。順位や前後の距離が条件のスキルは条件を満たしたものとして、人気・枠番・脚質構成が条件のスキルは「出走の想定」の入力に従って計算します。</p>
@@ -657,7 +663,15 @@ function pxSvg(type){
 const pxCard=(cd,sm)=>`<span class="pxc r-${esc(cd.rarity)}${sm?" sm":""}" style="--tc:${typeColor(cd.type)}" title="${esc(cd.rarity+" "+cd.type)}">${pxSvg(cd.type)}<i>${esc(cd.rarity)}</i></span>`;
 // 育成ウマ娘のドットの名札（名前の1文字目。色は名前から決める）
 const pxHue=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))%360;return h};
-const pxChara=(c,sm)=>`<span class="pxm${sm?" sm":""}" style="--h:${pxHue(c.name)}" aria-hidden="true">${esc([...c.name][0]||"?")}</span>`;
+// 端末に読み込んだアイコン画像（IndexedDB に保存。公開ページには含めない）があれば画像、なければ頭文字のドット風アイコン
+let USER_ICONS={};
+const pxChara=(c,sm)=>USER_ICONS[c.id]?`<img class="pxm pxi${sm?" sm":""}" src="${USER_ICONS[c.id]}" alt="" aria-hidden="true">`:`<span class="pxm${sm?" sm":""}" style="--h:${pxHue(c.name)}" aria-hidden="true">${esc([...c.name][0]||"?")}</span>`;
+const IconDB={
+  db(){return new Promise((ok,ng)=>{try{const r=indexedDB.open("umaplan-icons",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>ok(r.result);r.onerror=()=>ng(r.error)}catch(e){ng(e)}})},
+  async get(){try{const db=await this.db();return await new Promise(ok=>{const q=db.transaction("kv").objectStore("kv").get("icons");q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}},
+  async set(v){const db=await this.db();return new Promise((ok,ng)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,"icons");t.oncomplete=()=>ok();t.onerror=()=>ng(t.error)})},
+  async clear(){try{const db=await this.db();await new Promise(ok=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").delete("icons");t.oncomplete=()=>ok();t.onerror=()=>ok()})}catch(e){}}
+};
 const TYPE_COLOR={シナリオ:"#2fa37a",スピード:"var(--c-spd)",スタミナ:"var(--c-sta)",パワー:"var(--c-pow)",根性:"var(--c-gut)",賢さ:"var(--c-wit)",友人:"#f5a524",グループ:"#a77fd9"};
 const EFFECT_JA={speed:"速度",accel:"加速",heal:"回復",stat:"ステータス",forward:"前に出る",lane:"レーン移動",other:"その他"};
 const ZONE_JA={early:"序盤",mid:"中盤",late:"終盤",corner:"コーナー",straight:"直線",finalCorner:"最終コーナー",finalStraight:"最終直線",any:""};
@@ -704,6 +718,14 @@ const saveS=()=>{LS.set("umaplan2.settings",S);planDirty=true};
 function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.getElementById("exBtn");if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false")}
 document.getElementById("exBtn").addEventListener("click",()=>{S.showEx=!S.showEx;LS.set("umaplan2.settings",S);applyEx()});
 applyEx();
+// ---- 端末に保存したアイコン画像 ----
+function iconStat(){const n=Object.keys(USER_ICONS).length;const el=document.getElementById("iconStat");const cs=(typeof D!=="undefined"&&D&&D.charas)||[];if(el)el.textContent=n?`${n}件を読み込み済み（${cs.filter(c=>USER_ICONS[c.id]).length}/${cs.length}人に表示）`:"読み込んでいません"}
+IconDB.get().then(v=>{if(v&&v.icons){USER_ICONS=v.icons;iconStat();try{renderAll&&renderAll()}catch(e){}}});
+document.getElementById("iconFile").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(j.kind!=="uma-planner-icons"||!j.icons)throw new Error("形式が違います");
+    await IconDB.set({icons:j.icons,at:Date.now()});USER_ICONS=j.icons;iconStat();try{renderAll&&renderAll()}catch(e){}toast(`アイコン画像を${Object.keys(j.icons).length}件読み込みました`)}
+  catch(err){toast("読み込めませんでした："+err.message)}e.target.value=""});
+document.getElementById("iconClear").addEventListener("click",async()=>{await IconDB.clear();USER_ICONS={};iconStat();try{renderAll&&renderAll()}catch(e){}toast("アイコン画像を消しました")});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rk=r=>`<span class="rk rk-${esc(r)}">${esc(r)}</span>`;
@@ -2311,7 +2333,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=a050e418a5",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=3c7ee94d12",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
