@@ -76,6 +76,25 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .facts{display:flex;flex-wrap:wrap;gap:6px}
 .fact{background:var(--sunk);border-radius:999px;padding:3px 10px;font-size:12px;color:var(--muted)}
 .fact b{color:var(--ink)}
+.cmap{display:grid;gap:6px}
+.cmap-head{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.cmap-badge{border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;background:var(--green-soft);color:var(--green-dd);border:1px solid var(--line)}
+.cmap-badge.schematic{background:#fdf3e3;color:#9a6206}
+.cmap-lg{font-size:11.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px}
+.cmap-lg b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px}
+.cmap-stage{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:6px}
+.cmap-stage svg{width:100%;height:auto;display:block}
+.cmap-note{font-size:11.5px;color:var(--muted);margin:0;line-height:1.6}
+.cm-seg{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cm-loopbase{fill:none;stroke:#ccd9c0;stroke-width:2.5;opacity:.7}
+.cm-racebase{fill:none;stroke:#a9bfa0;stroke-width:2.5;opacity:.85}
+.cm-guide{stroke-width:1.2;stroke-dasharray:4 3;opacity:.75;fill:none}
+.cm-sgguide{stroke:#b6ab9f;stroke-width:1;stroke-dasharray:2 3;opacity:.7;fill:none}
+.cm-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:cmDrawin 1.4s ease forwards}
+@keyframes cmDrawin{to{stroke-dashoffset:0}}
+.cm-mk{font-size:15px;font-weight:700}
+.cm-slab{font-size:13px;font-weight:700}
+@media (prefers-reduced-motion:reduce){.cm-draw{animation:none;stroke-dashoffset:0}}
 .hint{font-size:12.5px;color:var(--muted);margin:0}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
 .btn{font:inherit;font-weight:800;font-size:15px;border-radius:999px;padding:10px 20px;cursor:pointer;border:2px solid var(--green);background:linear-gradient(180deg,#ffffff,#f2f8ec);color:var(--green-d);box-shadow:0 4px 0 var(--green-d);transition:transform .05s,box-shadow .05s}
@@ -472,6 +491,11 @@ body[data-step="plan"] .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px)
         <label class="f">コース<select id="course"></select></label>
       </div>
       <div class="facts" id="courseFacts"></div>
+      <div class="cmap" id="courseMap" hidden>
+        <div class="cmap-head"><span class="cmap-badge" id="cmBadge"></span><span class="cmap-lg" id="cmLegend"></span></div>
+        <div class="cmap-stage"><svg id="cmSvg" role="img" aria-label="コース図"></svg></div>
+        <p class="cmap-note" id="cmNote"></p>
+      </div>
       <div class="grid2">
         <label class="f">バ場状態<select id="ground"><option>良</option><option>稍重</option><option>重</option><option>不良</option></select></label>
         <label class="f">天気<select id="weather"><option>晴</option><option>曇</option><option>雨</option><option>雪</option></select></label>
@@ -906,9 +930,147 @@ STYLES.forEach(k=>$("#fc-"+k).addEventListener("input",e=>{const v=parseInt(e.ta
 function renderFacts(){const c=course();
   const fc=c.sections.filter(s=>s.kind==="corner").length;
   $("#courseFacts").innerHTML=[["距離区分",distCat(c.dist)],["コーナー",fc+"回"],["最終直線",c.straight!=null?c.straight+"m":"-"],["ゴール前の上り坂",c.finalUphill?"あり":"なし"],["補正ステータス",c.statBonus&&c.statBonus.length?c.statBonus.join("・"):"なし"]]
-    .map(([k,v])=>`<span class="fact">${k} <b>${esc(v)}</b></span>`).join("")}
+    .map(([k,v])=>`<span class="fact">${k} <b>${esc(v)}</b></span>`).join("");renderCourseMap()}
 $("#track").addEventListener("change",e=>{const c=D.courses.find(x=>x.track===e.target.value&&x.sections.length);if(c){st.courseId=c.id;st.apt=null;dirty();renderRace();renderUma()}});
 $("#course").addEventListener("change",e=>{st.courseId=e.target.value;st.apt=null;dirty();renderFacts();renderUma()});
+// [CMAP-BEGIN] コース図（実測2.5D／模式図フォールバック）。ジオメトリは data/course-geo.json を遅延読み込みする
+const CM_EXAG=10,CM_SQUASH=0.55; // 高低差の誇張は×10固定（ユーザー指定）
+const CM_PHASES=[["early","序盤","#8a8f98"],["mid","中盤","#57a7d8"],["late","終盤","#f2a541"],["spurt","スパート","#e5484d"]];
+let CM_GEO=null; // null=未読込 / "loading" / false=読込失敗（図は出さない）
+function cmEnsureGeo(){
+  if(CM_GEO!==null)return;
+  CM_GEO="loading";
+  fetch("data/course-geo.json?v=475d871f9e",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(g=>{CM_GEO=g;renderCourseMap()}).catch(e=>{console.warn("course-geo load failed",e);CM_GEO=false;renderCourseMap()});
+}
+function cmPtAt(loop,startIdx,m){
+  const n=loop.n||loop.pts.length,step=loop.step;
+  let idx=((startIdx+m/step)%n+n)%n;
+  const i0=Math.floor(idx),i1=(i0+1)%n,f=idx-i0,a=loop.pts[i0],b=loop.pts[i1];
+  return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+}
+// 坂区間を距離順に整え、同符号で連続する区間は1つにまとめる（ラベル・ガイド線用）
+function cmMergedSlopes(c){
+  const segs=(c.slopes||[]).map(s=>({a:Math.max(0,s.start),b:Math.min(c.dist,s.end),g:s.grade})).filter(s=>s.b>s.a).sort((x,y)=>x.a-y.a);
+  const out=[];
+  for(const s of segs){const last=out[out.length-1];
+    if(last&&Math.sign(last.g)===Math.sign(s.g)&&s.a<=last.b+1){last.dh+=s.g/100*(s.b-s.a);last.b=Math.max(last.b,s.b)}
+    else out.push({a:s.a,b:s.b,g:s.g,dh:s.g/100*(s.b-s.a)})}
+  return out;
+}
+// スタート地点を0とする相対標高（m）。坂区間内は grade(%)×距離で線形に変化し、区間外は一定（近似）
+function cmMakeElev(c){
+  const segs=(c.slopes||[]).map(s=>({a:s.start,b:Math.min(c.dist,s.end),g:s.grade})).filter(s=>s.b>s.a).sort((x,y)=>x.a-y.a);
+  return m=>{let e=0;for(const s of segs){if(m<=s.a)break;e+=s.g/100*(Math.min(m,s.b)-s.a)}return e};
+}
+function cmSvg25D(c,loop){
+  const D=c.dist,startIdx=loop.goal-D/loop.step,elev=cmMakeElev(c),slopes=cmMergedSlopes(c);
+  const ys=loop.pts.map(p=>p[1]),cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const groundY=y=>cy+(y-cy)*CM_SQUASH;
+  const lifted=m=>{const g=cmPtAt(loop,startIdx,m);return [g[0],groundY(g[1])-elev(m)*CM_EXAG]};
+  const ground=m=>{const g=cmPtAt(loop,startIdx,m);return [g[0],groundY(g[1])]};
+  const sampleSet=new Set([0,D]);
+  for(let m=0;m<=D;m+=6)sampleSet.add(m);
+  slopes.forEach(s=>{sampleSet.add(s.a);sampleSet.add(s.b)});
+  CM_PHASES.forEach(([k])=>{if(c.phases&&c.phases[k]){sampleSet.add(c.phases[k][0]);sampleSet.add(c.phases[k][1])}});
+  const samples=[...sampleSet].filter(m=>m>=0&&m<=D).sort((a,b)=>a-b);
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  const grow=(x,y)=>{minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)};
+  loop.pts.forEach(p=>grow(p[0],groundY(p[1])));
+  samples.forEach(m=>{const p=lifted(m);grow(p[0],p[1])});
+  slopes.forEach(s=>{const p=lifted((s.a+s.b)/2);grow(p[0],p[1]-30)});
+  const pad=26,viewBox=`${minX-pad} ${minY-pad} ${maxX-minX+pad*2} ${maxY-minY+pad*2}`;
+  let h="";
+  h+=`<path class="cm-loopbase" d="M${loop.pts.map(p=>p[0].toFixed(1)+" "+groundY(p[1]).toFixed(1)).join(" L")} Z"/>`;
+  h+=`<path class="cm-racebase" d="M${samples.map(m=>ground(m)).map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")}"/>`;
+  [0,D].forEach(m=>{const g=ground(m),l=lifted(m);h+=`<path class="cm-sgguide" d="M${g[0].toFixed(1)} ${g[1].toFixed(1)} L${l[0].toFixed(1)} ${l[1].toFixed(1)}"/>`});
+  slopes.forEach(s=>{const col=s.g>0?"#e08a3c":"#57a7d8";
+    [s.a,s.b].forEach(m=>{const g=ground(m),l=lifted(m);h+=`<path class="cm-guide" stroke="${col}" d="M${l[0].toFixed(1)} ${l[1].toFixed(1)} L${g[0].toFixed(1)} ${g[1].toFixed(1)}"/>`})});
+  const totalDur=1.4;
+  CM_PHASES.forEach(([k,,color])=>{
+    if(!c.phases||!c.phases[k])return;
+    const [a,b]=c.phases[k];if(b<=a)return;
+    const ms=samples.filter(m=>m>=a&&m<=b);
+    if(!ms.includes(a))ms.unshift(a);
+    if(!ms.includes(b))ms.push(b);
+    const d="M"+ms.map(m=>lifted(m)).map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L");
+    h+=`<path class="cm-seg cm-draw" pathLength="1" style="stroke:${color};animation-duration:${Math.max(.05,(b-a)/D*totalDur)}s;animation-delay:${a/D*totalDur}s" d="${d}"/>`;
+  });
+  const w=maxX-minX;
+  slopes.forEach(s=>{
+    const [x,y]=lifted((s.a+s.b)/2),up=s.g>0,col=up?"#d2691e":"#3a7bd5";
+    const anchor=x<minX+w*.22?"start":(x>maxX-w*.22?"end":"middle");
+    const dh=(s.dh>=0?"+":"")+s.dh.toFixed(1);
+    h+=`<text class="cm-slab" x="${x.toFixed(1)}" y="${(y-10).toFixed(1)}" fill="${col}" text-anchor="${anchor}">${up?"▲":"▼"} ${up?"上り坂":"下り坂"} ${dh}m（${Math.round(s.b-s.a)}m）</text>`;
+  });
+  const [sx,sy]=lifted(0),[gx,gy]=lifted(D);
+  h+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="#4f9a22"/><text class="cm-mk" x="${sx.toFixed(1)}" y="${(sy+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">S</text>`;
+  h+=`<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="9" fill="#e5484d"/><text class="cm-mk" x="${gx.toFixed(1)}" y="${(gy+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">G</text>`;
+  let note="実測形状（© OpenStreetMap contributors／ODbL）をもとに、地面を縦55%に圧縮し、坂の高低差を×10に誇張して表示しています。標高は坂勾配（%）をスタート地点0として積算した相対値で、坂区間以外は平坦として扱う近似です。ゴールは最終直線の終わりとし、スタートはそこからレース距離ぶん遡って決めています（引き込み線は再現していません）。";
+  if(loop.note)note+=" "+loop.note;
+  if(!(c.slopes&&c.slopes.length))note+=" このコースには坂データがありません（平坦として表示しています）。";
+  if(D>loop.lap)note+=" 距離が1周を超えるため、コースを複数周回します。";
+  return {viewBox,body:h,note};
+}
+// v1模式図: sections（直線／コーナー）から概形を作る。sectionsが無い直線コースは直線で描く
+function cmBuildPoints(c){
+  const secs=[...(c.sections||[])].sort((a,b)=>a.start-b.start);
+  const tc=secs.filter(s=>s.kind==="corner").reduce((a,s)=>a+s.end-s.start,0);
+  if(!secs.length||tc<=0){const pts=[];for(let m=0;m<=c.dist;m+=5)pts.push([m,0,m]);if(pts[pts.length-1][2]<c.dist)pts.push([c.dist,0,c.dist]);return pts}
+  const sign=c.dir==="右"?1:-1,ds=5,pts=[[0,0,0]];
+  let x=0,y=0,hd=0;
+  for(const s of secs){const L=s.end-s.start,n=Math.max(1,Math.round(L/ds)),turn=s.kind==="corner"?sign*2*Math.PI*(L/tc):0;
+    for(let i=0;i<n;i++){if(s.kind==="corner")hd+=turn/n;x+=Math.cos(hd)*ds;y+=Math.sin(hd)*ds;pts.push([x,y,s.start+(i+1)*ds])}}
+  return pts;
+}
+function cmSvgSchematic(c){
+  const pts=cmBuildPoints(c);
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+  const W=640,H=400,mgn=46,sc=Math.min((W-2*mgn)/((maxx-minx)||1),(H-2*mgn)/((maxy-miny)||1));
+  const ox=(W-(maxx-minx)*sc)/2,oy=(H-(maxy-miny)*sc)/2;
+  const P=p=>[ox+(p[0]-minx)*sc,oy+(p[1]-miny)*sc];
+  const dstr=pts.map((p,i)=>{const q=P(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" ");
+  let h=`<path d="${dstr}" fill="none" stroke="#d8e8cf" stroke-width="15" stroke-linecap="round"/>`;
+  h+=`<path class="cm-draw" pathLength="1" d="${dstr}" fill="none" stroke="#7bc843" stroke-width="3.5" stroke-linecap="round"/>`;
+  const seg=(a,b,color)=>{
+    const sub=pts.filter(p=>p[2]>=a&&p[2]<=b);if(sub.length<2)return "";
+    const dd=sub.map((p,i)=>{const q=P(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" ");
+    return `<path d="${dd}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" opacity="0.9"/>`};
+  CM_PHASES.forEach(([k,,color])=>{if(c.phases&&c.phases[k])h+=seg(c.phases[k][0],c.phases[k][1],color)});
+  const at=m=>{let best=pts[0],bd=1e9;for(const p of pts){const dd=Math.abs(p[2]-m);if(dd<bd){bd=dd;best=p}}return P(best)};
+  (c.slopes||[]).forEach(s=>{const q=at((s.start+s.end)/2),up=s.grade>0;
+    h+=`<text x="${q[0].toFixed(1)}" y="${(q[1]-10).toFixed(1)}" font-size="15" font-weight="700" text-anchor="middle" fill="${up?"#d2691e":"#3a7bd5"}">${up?"▲":"▼"}</text>`});
+  const st=at(0),go=at(c.dist);
+  h+=`<circle cx="${st[0].toFixed(1)}" cy="${st[1].toFixed(1)}" r="9" fill="#4f9a22"/><text class="cm-mk" x="${st[0].toFixed(1)}" y="${(st[1]+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">S</text>`;
+  h+=`<circle cx="${go[0].toFixed(1)}" cy="${go[1].toFixed(1)}" r="9" fill="#e5484d"/><text class="cm-mk" x="${go[0].toFixed(1)}" y="${(go[1]+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">G</text>`;
+  return {viewBox:`0 0 ${W} ${H}`,body:h};
+}
+function renderCourseMap(){
+  const box=$("#courseMap");if(!box)return;
+  const c=course();if(!c){box.hidden=true;return}
+  const badge=$("#cmBadge"),svg=$("#cmSvg"),note=$("#cmNote"),legend=$("#cmLegend");
+  if(CM_GEO===null||CM_GEO==="loading"){
+    cmEnsureGeo();box.hidden=false;
+    badge.textContent="コース図";badge.className="cmap-badge";legend.innerHTML="";svg.removeAttribute("viewBox");svg.innerHTML="";note.textContent="コース図を読み込み中です…";
+    return;
+  }
+  if(CM_GEO===false){box.hidden=true;return}
+  legend.innerHTML=CM_PHASES.map(([,l,col])=>`<span><b style="background:${col}"></b>${l}</span>`).join("")+`<span>▲ 上り坂／▼ 下り坂</span><span>S スタート／G ゴール</span>`;
+  const loopKey=CM_GEO.courseLoop[c.id],loop=loopKey?CM_GEO.loops[loopKey]:null;
+  if(loop){
+    const r=cmSvg25D(c,loop);
+    badge.textContent="コース図（実測形状）";badge.className="cmap-badge";
+    svg.setAttribute("viewBox",r.viewBox);svg.innerHTML=r.body;note.textContent=r.note;
+  }else{
+    const r=cmSvgSchematic(c);
+    badge.textContent="コース図（模式図）";badge.className="cmap-badge schematic";
+    svg.setAttribute("viewBox",r.viewBox);svg.innerHTML=r.body;
+    note.innerHTML="実測形状データがないコースのため、区間構成から生成した<b>模式図</b>です（実際のコース形状ではありません）。坂の位置とフェイズの色分けはプランナーデータに基づきます。";
+  }
+  box.hidden=false;
+}
+// [CMAP-END]
 ["ground","weather","season"].forEach(k=>$("#"+k).addEventListener("change",e=>{st[k]=e.target.value;dirty()}));
 function renderScenarioHint(){const sc=scenario();
   $("#scenarioHint").textContent=sc.sp.length?`このシナリオでSPを使って取れるスキル：${sc.sp.map(id=>SK[id]?SK[id].name:id).join("・")}。ほかのシナリオのスキルは、白スキルなら白因子で継承できる扱いにします（金スキルは継承できないため取れません）。`:""}
