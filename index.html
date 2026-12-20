@@ -224,6 +224,8 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .skpop .pinrow .btn.on{background:var(--pink);color:#fff;border-color:var(--pink)}
 .skpop-h{display:flex;align-items:center;gap:6px;min-width:0}
 .skpop-h b{font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skic{width:26px;height:26px;border-radius:7px;vertical-align:-8px;margin-right:5px;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.skpop-h .skic{margin-right:0;flex:0 0 auto}
 .skpop-x{margin-left:auto;border:0;background:none;font:inherit;font-size:16px;color:var(--muted);cursor:pointer;padding:2px 6px}
 @keyframes skpopIn{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
 [data-sid]{cursor:pointer}
@@ -710,6 +712,8 @@ const TYPE_COLOR={シナリオ:"#2fa37a",スピード:"var(--c-spd)",スタミ�
 const EFFECT_JA={speed:"速度",accel:"加速",heal:"回復",stat:"ステータス",forward:"前に出る",lane:"レーン移動",other:"その他"};
 const ZONE_JA={early:"序盤",mid:"中盤",late:"終盤",corner:"コーナー",straight:"直線",finalCorner:"最終コーナー",finalStraight:"最終直線",any:""};
 const LATE=["late","finalCorner","finalStraight"];
+// スキルのゲーム内アイコン（data/planner-data.json の icon = iconId）。画像が無い場合は要素ごと消す
+const skIconImg=s=>s&&s.icon?`<img class="skic" src="img/skill/${s.icon}.png" alt="" loading="lazy" onerror="this.remove()">`:"";
 const ICONS={
   speed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12"/><path d="M13 6l6 6-6 6"/></svg>',
   accel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l6 5-6 5"/><path d="M12 7l6 5-6 5"/></svg>',
@@ -1822,7 +1826,7 @@ function skRow(x){
   const cs=x.conn?(x.conn.rate>=0.99?" conn-sure":" conn-maybe"):"";
   const cl=x.conn?(x.conn.rate>=0.99?"終盤接続 確定":`接続 約${Math.round(x.conn.rate*100)}%`):"";
   return `<div class="sk r-${rcls(s)}${cs}" data-sid="${s.id}"><span class="ico i-${s.effect}">${ICONS[s.effect]||ICONS.other}</span>
-    <div class="nm"${cl?` data-conn="${cl}"`:""}>${esc(s.name)}</div><div class="sc">${(x.expAdj??x.exp).toFixed(2)}<small>バ身</small></div>
+    <div class="nm"${cl?` data-conn="${cl}"`:""}>${skIconImg(s)}${esc(s.name)}</div><div class="sc">${(x.expAdj??x.exp).toFixed(2)}<small>バ身</small></div>
     <div class="ds"><span>${meta.map(esc).join("・")}</span><span class="src src-${route.kind}">${esc(route.label)}</span></div></div>`}
 
 /* ---------- 5. 因子周回 ---------- */
@@ -2037,7 +2041,7 @@ function showSkillPop(sid){
   const kind=rcls(s)==="evo"?"進化スキル":s.rarity==="gold"?"金スキル":s.rarity==="unique"?"固有スキル":s.rarity==="inherited"?"継承固有":"白スキル";
   const base=row&&row.route&&row.route.evo?SK[row.route.evo.baseId]:null;
   const pop=document.createElement("div");pop.className="skpop";pop.setAttribute("role","dialog");pop.setAttribute("aria-label",s.name);
-  pop.innerHTML=`<div class="skpop-handle" aria-hidden="true"></div><div class="skpop-h"><b>${esc(s.name)}</b><span class="rtag ${rcls(s)==="evo"?"evo":s.rarity==="gold"?"gold":""}">${kind}</span><button type="button" class="skpop-x" aria-label="閉じる">✕</button></div>
+  pop.innerHTML=`<div class="skpop-handle" aria-hidden="true"></div><div class="skpop-h">${skIconImg(s)}<b>${esc(s.name)}</b><span class="rtag ${rcls(s)==="evo"?"evo":s.rarity==="gold"?"gold":""}">${kind}</span><button type="button" class="skpop-x" aria-label="閉じる">✕</button></div>
     <p>${esc(s.desc||"（説明なし）")}</p>
     ${s.rarity==="unique"?"":`<div class="pinrow"><span class="hint">このレース・脚質で：</span>${[["must","必ず取る"],["never","取らない"],["","指定なし"]].map(([k,l])=>`<button type="button" class="btn sm${(pinOf(sid)||"")===k?" on":""}" data-pin="${k}">${l}</button>`).join("")}</div>`}
     <p class="hint">${s.sp?`基本SP ${s.sp}pt`:rcls(s)==="evo"?"SPは元のスキルと同じ":s.rarity==="unique"?"固有スキル（SP不要）":""}${base?`・元：${esc(base.name)}`:""}${row&&row.r&&row.r.ok?`・このプランでの期待値 ${(row.expAdj??row.exp).toFixed(2)}バ身`:""}</p>`;
@@ -2096,7 +2100,7 @@ function renderSheet(p){
   const loadHtml=`<p class="hint ex">使えるSP ${L.budget}ptの中で、獲得バ身が大きくなるスキルを1個ずつ選んだ構成です。まず確実に取れる経路（デッキ・イベント・固有・初期/覚醒・シナリオ）のスキルで予算を使い、残ったSPで白因子で継承するスキルを足しています。○→◎の系統は、○が取れれば育成中に◎も取れるため、◎まで取る前提です。2個目以降は、それまでに選んだスキルと合わせて走ったときに増える分（追加の期待バ身）で評価するので、同じ区間で効果が重なるスキルは低めに出ます。必要SPはヒントLvの想定（設定タブ）で割り引いた見積もりです。</p>
     <div class="kpis"><div class="kpi"><span class="k">使うSP</span><span class="v">${L.used}<small> / ${L.budget}pt</small></span><span class="d">${L.inhN?`継承固有${L.inhN}個（1個${L.inhCost}pt）を含む。`:""}残り${Math.max(0,L.budget-L.used)}pt</span></div>
     <div class="kpi"><span class="k">構成全体の期待バ身</span><span class="v">${L.total.toFixed(2)}<small>バ身</small></span><span class="d">選んだ継承固有・温存回避の回復の分は含まない</span></div></div>
-    <ol class="ulist lout">${L.picked.map(k=>`<li class="l-${rcls(k.x.s)}" data-sid="${k.x.s.id}"><span><b>${esc(k.x.s.name)}</b>${rcls(k.x.s)==="gold"?'<span class="rtag gold">金</span>':rcls(k.x.s)==="evo"?'<span class="rtag evo">進化</span>':""}<small>${esc(k.x.route.label)}${k.pinned?"・必ず取る（自分で指定）":k.forced?"・持久力温存の回避に必要":""}</small></span><span>${k.cost}pt・${k.gain==null?"必須":"+"+k.gain.toFixed(2)+"バ身"}</span></li>`).join("")||'<li>予算内で選べるスキルがありません</li>'}</ol>`;
+    <ol class="ulist lout">${L.picked.map(k=>`<li class="l-${rcls(k.x.s)}" data-sid="${k.x.s.id}"><span>${skIconImg(k.x.s)}<b>${esc(k.x.s.name)}</b>${rcls(k.x.s)==="gold"?'<span class="rtag gold">金</span>':rcls(k.x.s)==="evo"?'<span class="rtag evo">進化</span>':""}<small>${esc(k.x.route.label)}${k.pinned?"・必ず取る（自分で指定）":k.forced?"・持久力温存の回避に必要":""}</small></span><span>${k.cost}pt・${k.gain==null?"必須":"+"+k.gain.toFixed(2)+"バ身"}</span></li>`).join("")||'<li>予算内で選べるスキルがありません</li>'}</ol>`;
   lastExport={p,d,m,L,connList,lg:null};lastM=m;
   const w=m.withOwn,ok=m.deficit<=0,okNo=m.deficitNoHeal<=0;
   const stState=okNo?'<span class="state st-ok">回復なしで起きない</span>':ok?'<span class="state st-warn">回復スキルで回避できる</span>':'<span class="state st-ng">起きる</span>';
@@ -2424,7 +2428,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=0536f633fb",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=277cdf3054",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
