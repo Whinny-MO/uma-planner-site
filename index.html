@@ -422,10 +422,10 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .crv{margin-left:auto;flex:0 0 auto;text-align:right;display:grid;line-height:1.1}.crv b{font-size:16px}.crv small{font-size:10.5px;color:var(--muted)}
 .esttag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:#e7a51b;color:#fff;vertical-align:middle}
 .esttag.gt{background:var(--muted)}
-.exbtn{margin-left:auto;flex:0 0 auto;min-width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:0 12px;cursor:pointer}
-@media (max-width:440px){.appbar p{display:none}.appbar .in>div:nth-child(2){min-width:0}.appbar h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.exbtn{padding:0 10px}}
+.hambtn{flex:0 0 auto;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;padding:0;display:grid;place-items:center;cursor:pointer}
+.hambtn[aria-expanded="true"]{background:#fff;color:var(--green-d)}
+@media (max-width:440px){.appbar p{display:none}.appbar .in>div:nth-of-type(2){min-width:0}.appbar h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media (max-width:360px){.appbar h1{font-size:16px}}
-.exbtn.gear{margin-left:0;padding:0;width:44px;display:grid;place-items:center}
 .setTop{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .setTop h2{margin:0;font-size:18px}
 .advSet{margin-top:14px}
@@ -435,7 +435,6 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .advSet[open]>summary::after{content:"▲"}
 .advSet>summary small{font-weight:600;color:var(--muted);font-size:12px}
 .advSet .card{margin-top:12px}
-.exbtn[aria-pressed="true"]{background:#fff;color:var(--green-d)}
 .foot{font-size:11.5px;color:var(--muted);border-top:2px dashed var(--line);padding-top:8px;margin:0}
 #exportOut img{border-radius:12px;margin-top:8px;box-shadow:0 2px 0 var(--line)}
 .saved{display:grid;gap:6px}
@@ -443,19 +442,13 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:700;z-index:40;box-shadow:0 8px 20px rgba(60,45,30,.35),inset 0 1px 0 rgba(255,255,255,.18)}
 @media (prefers-reduced-motion:no-preference){.panel{animation:pop .2s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.5}to{transform:none;opacity:1}}}
 
-/* 機能改善（2026-12-20）: 工程の進み具合・下部固定アクションバー・ボトムシート・スケルトン・エンプティステート */
+/* 機能改善（2026-12-20）: 工程の進み具合・ボトムシート・スケルトン・エンプティステート */
 .tab .stmark{display:inline-block;min-width:1.6em;margin-left:5px;font-size:11px;font-weight:800;color:var(--green-d);vertical-align:1px}
 .tab.done .no{background:var(--green);color:#fff}
 .tab[aria-current="true"] .stmark{color:#fff}
 .tab[aria-current="true"].done .no{background:rgba(255,255,255,.35)}
 .planprog{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--muted)}
 .planprog .bar{flex:1 1 auto}
-.actionbar{position:fixed;left:0;right:0;bottom:0;z-index:35;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));display:none}
-body[data-step="plan"] .actionbar{display:block}
-body[data-step="plan"]{padding-bottom:96px}
-body[data-step="plan"] .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-.actionbar .in2{max-width:760px;margin:0 auto;display:flex;gap:8px}
-.actionbar .btn{flex:1 1 0;padding:9px 6px;font-size:13.5px;white-space:nowrap}
 .btn[aria-busy="true"]{opacity:.65;pointer-events:none}
 .skpop{border-radius:20px 20px 16px 16px;padding-top:6px}
 .skpop-handle{width:44px;height:5px;border-radius:999px;background:var(--line);margin:2px auto 6px;touch-action:none;cursor:grab}
@@ -478,17 +471,33 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
 .bnav-i .bic{display:grid;place-items:center;width:44px;height:24px;border-radius:999px}
 .bnav-i[aria-current="true"]{color:var(--green-d)}
 .bnav-i[aria-current="true"] .bic{background:var(--grad-green);color:#fff;box-shadow:inset 0 -2px 0 var(--green-d)}
-body[data-step="plan"] .actionbar{bottom:var(--bnav-h);padding-bottom:8px}
-body[data-step="plan"]{padding-bottom:calc(var(--bnav-h) + 72px)}
 .toast{bottom:calc(var(--bnav-h) + 10px)}
-body[data-step="plan"] .toast{bottom:calc(var(--bnav-h) + 68px)}
+
+/* ハンバーガーメニュー（2026-12-20・案1）: 保存・共有・設定・説明を左上メニューに集約する。メニューはヘッダー直下のドロップダウンパネル */
+.appbar{position:relative;z-index:28}
+.hmenu{position:absolute;top:calc(100% + 6px);left:max(12px,calc((100vw - 760px)/2 + 16px));width:min(300px,calc(100vw - 24px));background:#fff;border:2px solid var(--line);border-radius:16px;box-shadow:0 18px 34px -14px rgba(60,45,30,.4);padding:6px;display:grid;gap:2px}
+.hmenu-i{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);text-align:left;padding:11px 12px;border-radius:11px;cursor:pointer}
+.hmenu-i:hover,.hmenu-i:active{background:var(--sunk)}
+.hmenu-i .hm-state{margin-left:auto;font-size:12px;color:var(--muted);font-weight:700}
+.hmenu-sep{height:2px;background:var(--line);border-radius:1px;margin:4px 8px}
+/* シートへ移したプラン画面のカードは、カード見出しを隠してシートの見出しに任せる */
+.sheet>.card{min-height:0;overflow-y:auto}
+.sheet>.card>.card-h{display:none}
 </style>
 
 <header class="appbar"><div class="in">
+  <button class="hambtn" id="hamBtn" type="button" aria-label="メニュー" aria-expanded="false" aria-haspopup="true" title="メニュー"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
   <div class="badge" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4f9a22" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M6 20V9l6-5 6 5v11"/><path d="M10 20v-6h4v6"/></svg></div>
   <div><h1>ウマ娘 育成プランナー</h1><p>レース条件・ウマ娘・デッキから育成方針を1枚にまとめます</p></div>
-  <button class="exbtn" id="exBtn" type="button" aria-pressed="false" title="説明文の表示・非表示">？ 説明</button>
-  <button class="exbtn gear" id="gearBtn" type="button" aria-pressed="false" aria-label="設定" title="設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+</div>
+<div class="hmenu" id="hmenu" hidden role="menu" aria-label="メニュー">
+  <button type="button" class="hmenu-i" data-hm="save">プランを控える（保存）</button>
+  <button type="button" class="hmenu-i" data-hm="share">共有コード</button>
+  <button type="button" class="hmenu-i" data-hm="png">画像で保存</button>
+  <button type="button" class="hmenu-i" data-hm="pdf">PDFで保存</button>
+  <div class="hmenu-sep" aria-hidden="true"></div>
+  <button type="button" class="hmenu-i" data-hm="settings">設定</button>
+  <button type="button" class="hmenu-i" data-hm="ex" aria-pressed="false">説明の表示・非表示<span class="hm-state" id="hmExState"></span></button>
 </div></header>
 
 <div class="in">
@@ -585,12 +594,12 @@ body[data-step="plan"] .toast{bottom:calc(var(--bnav-h) + 68px)}
 
   <section class="panel" id="p-plan" hidden>
     <div id="sheet"></div>
-    <div class="card"><div class="card-h"><span class="mk"></span><h2>保存</h2></div><div class="card-b">
+    <div class="card" id="cardExport"><div class="card-h"><span class="mk"></span><h2>保存</h2></div><div class="card-b">
       <div class="btnrow"><button class="btn primary grow" id="btnPng">画像で保存</button><button class="btn grow" id="btnPdf">PDFで保存</button></div>
       <p class="hint" id="exportMsg">保存できない環境では、ここに画像を表示します。長押しで端末に保存できます。</p>
       <div id="exportOut"></div>
     </div></div>
-    <div class="card"><div class="card-h"><span class="mk"></span><h2>プランの控え</h2></div><div class="card-b">
+    <div class="card" id="cardSave"><div class="card-h"><span class="mk"></span><h2>プランの控え</h2></div><div class="card-b">
       <div class="btnrow" style="align-items:end">
         <label class="f" style="flex:1 1 200px">名前<input id="planName" placeholder="例：12月チャンミ 差し"></label>
         <button class="btn" id="btnSavePlan">控える</button>
@@ -598,7 +607,7 @@ body[data-step="plan"] .toast{bottom:calc(var(--bnav-h) + 68px)}
       <div class="saved" id="savedList"></div>
       <p class="hint ex">控えはこの端末のブラウザにだけ残ります。</p>
     </div></div>
-    <div class="card"><div class="card-h"><span class="mk"></span><h2>プランを共有</h2></div><div class="card-b">
+    <div class="card" id="cardShare"><div class="card-h"><span class="mk"></span><h2>プランを共有</h2></div><div class="card-b">
       <p class="hint ex">今のプラン（レース条件・育成ウマ娘・ステータス・デッキ・継承固有・イベントの選択）を共有コードにします。受け取った人は、下の欄に貼り付けて開けます。</p>
       <div class="btnrow"><button class="btn primary grow" id="btnShare">共有コードをコピー</button></div>
       <textarea id="shareOut" rows="3" readonly hidden style="width:100%;font:inherit;font-size:12px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--sunk);color:var(--ink)"></textarea>
@@ -710,13 +719,6 @@ body[data-step="plan"] .toast{bottom:calc(var(--bnav-h) + 68px)}
   </section>
 </div>
 
-<div class="actionbar" aria-label="プランの操作"><div class="in2">
-  <button type="button" class="btn primary" data-proxy="btnPng">画像で保存</button>
-  <button type="button" class="btn" data-proxy="btnPdf">PDF</button>
-  <button type="button" class="btn" data-proxy="btnShare">共有</button>
-  <button type="button" class="btn" data-proxy="btnSavePlan">控える</button>
-</div></div>
-
 <nav class="bnav" aria-label="メインメニュー"><div class="in2">
   <button type="button" class="bnav-i" data-bnav="ikusei" aria-current="true"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>育成</button>
   <button type="button" class="bnav-i" data-bnav="farm" aria-current="false"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>因子周回</button>
@@ -801,27 +803,23 @@ const persist=()=>{LS.set("umaplan2.state",st);renderTabProgress()};
 // 速報版（推定データ）と、予備の取得元（GameTora）で補ったものの目印
 const estTag=o=>o&&o.est?'<span class="esttag">推定</span>':o&&o.source==="GameTora"?'<span class="esttag gt">GT</span>':"";
 const saveS=()=>{LS.set("umaplan2.settings",S);planDirty=true};
-// 説明文（.ex）は普段は隠し、右上の「？ 説明」で表示を切り替える（設定に保存、再計算は不要）
-function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.getElementById("exBtn");if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false")}
-document.getElementById("exBtn").addEventListener("click",()=>{S.showEx=!S.showEx;LS.set("umaplan2.settings",S);applyEx()});
+// 説明文（.ex）は普段は隠し、左上メニューの「説明の表示・非表示」で切り替える（設定に保存、再計算は不要）
+function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.querySelector('[data-hm="ex"]');if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false");const s=document.getElementById("hmExState");if(s)s.textContent=S.showEx?"表示中":"非表示"}
+function toggleEx(){S.showEx=!S.showEx;LS.set("umaplan2.settings",S);applyEx()}
 applyEx();
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rk=r=>`<span class="rk rk-${esc(r)}">${esc(r)}</span>`;
 function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
-// 重い処理のボタンは「生成中…」表示＋二度押し不可にする（下部バーの複製ボタンも一緒に止める）
+// 重い処理のボタンは「生成中…」表示＋二度押し不可にする
 function busyBtns(primaryId,label,disableIds=[]){
   const ids=[...new Set([primaryId,...disableIds])];
-  const els=ids.flatMap(id=>[document.getElementById(id),...document.querySelectorAll(`[data-proxy="${id}"]`)]).filter(Boolean);
+  const els=ids.map(id=>document.getElementById(id)).filter(Boolean);
   els.forEach(b=>{b.disabled=true;b.setAttribute("aria-busy","true");
-    if(b.id===primaryId||b.dataset.proxy===primaryId){if(!b.dataset.orig)b.dataset.orig=b.textContent;b.textContent=label}});
+    if(b.id===primaryId){if(!b.dataset.orig)b.dataset.orig=b.textContent;b.textContent=label}});
   return()=>els.forEach(b=>{b.disabled=false;b.removeAttribute("aria-busy");
     if(b.dataset.orig){b.textContent=b.dataset.orig;delete b.dataset.orig}});
 }
-// 下部固定アクションバーのボタンは、本体のボタンをそのまま押す
-document.querySelectorAll("[data-proxy]").forEach(b=>b.addEventListener("click",()=>{
-  const t=document.getElementById(b.dataset.proxy);if(t&&!t.disabled)t.click();
-}));
 
 let D=null, SK={}, CH={}, SP={}, CO={}, NON_INH=new Set(), SCN=[], SCN_ALL=new Set(), EVO_INH=new Map();
 const scenario=()=>SCN.find(x=>x.id===st.scenario)||SCN[SCN.length-1]||{id:null,name:"指定なし",sp:[],auto:[]};
@@ -869,7 +867,6 @@ function setStep(name){
   if(name==="verify"&&D)renderVerify();
   if(name==="plan"&&D)computeAndRender();
   if(name==="settings")renderSettings();
-  $("#gearBtn").setAttribute("aria-pressed",name==="settings"?"true":"false");
   if(name!=="settings")lastStep=name;
   if(BNAV_GROUP[name]==="ikusei")lastIkusei=name;
   renderTabProgress();
@@ -877,7 +874,6 @@ function setStep(name){
   window.scrollTo({top:0});
 }
 let lastStep="race";
-$("#gearBtn").addEventListener("click",()=>setStep($("#p-settings").hidden?"settings":lastStep));
 $("#setBack").addEventListener("click",()=>setStep(lastStep));
 try{$("#advSet").open=localStorage.getItem("umaplan2.advSet")==="1"}catch(e){}
 $("#advSet").addEventListener("toggle",()=>{try{localStorage.setItem("umaplan2.advSet",$("#advSet").open?"1":"0")}catch(e){}});
@@ -897,12 +893,12 @@ function fillSelect(sel,items,cur){sel.innerHTML=items.map(([v,l])=>`<option val
 
 /* ---------- 更新履歴 ---------- */
 // 画面下から出るシート（見出しと「閉じる」付き）。背景か「閉じる」をタップすると閉じる
-function openSheet(title,body){
+function openSheet(title,body,onClose){
   const bg=document.createElement("div");bg.className="sheet-bg";
   bg.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div style="display:flex;align-items:center;gap:8px"><h3>${esc(title)}</h3><button class="btn sm" style="margin-left:auto" data-close>閉じる</button></div>
     ${body}</div>`;
   document.body.appendChild(bg);
-  const close=()=>bg.remove();
+  const close=()=>{bg.remove();if(onClose)onClose()};
   bg.addEventListener("click",e=>{if(e.target===bg||e.target.hasAttribute("data-close"))close()});
   return{bg,close};
 }
@@ -910,6 +906,36 @@ function openChangelog(){
   const cl=D.changelog||[];
   openSheet("更新履歴",`<div class="cllist">${cl.map((e,i)=>`<details${i===0?" open":""}><summary>${esc(e.date.replace(/-/g,"/"))}<small>${e.items.length}件</small></summary><ul>${e.items.map(([t,x])=>`<li><span class="tm">${esc(t)}</span><span>${esc(x)}</span></li>`).join("")}</ul></details>`).join("")}</div>`);
 }
+
+/* ---------- ハンバーガーメニュー（案1） ---------- */
+// 保存・共有は、プラン画面にある既存カードをそのままシートへ移して開く（閉じたら元の場所へ戻す）。ハンドラや入力欄は既存のものをそのまま使う
+function openCardSheet(title,card){
+  if(!card)return;
+  const home=card.parentNode,next=card.nextSibling;
+  const {bg}=openSheet(title,"",()=>{if(next&&next.parentNode===home)home.insertBefore(card,next);else home.appendChild(card)});
+  bg.querySelector(".sheet").appendChild(card);
+}
+const hmenuEl=$("#hmenu"),hamBtnEl=$("#hamBtn");
+function closeMenu(){hmenuEl.hidden=true;hamBtnEl.setAttribute("aria-expanded","false")}
+hamBtnEl.addEventListener("click",e=>{e.stopPropagation();
+  if(hmenuEl.hidden){hmenuEl.hidden=false;hamBtnEl.setAttribute("aria-expanded","true")}else closeMenu()});
+document.addEventListener("click",e=>{if(!hmenuEl.hidden&&!hmenuEl.contains(e.target))closeMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!hmenuEl.hidden)closeMenu()});
+hmenuEl.querySelectorAll("[data-hm]").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.hm;
+  // 説明トグルは状態（表示中／非表示）の変化が見えるよう、メニューを開いたままにする
+  if(k==="ex"){toggleEx();return}
+  closeMenu();
+  if(k==="settings")setStep($("#p-settings").hidden?"settings":lastStep);
+  else if(k==="save")openCardSheet("プランを控える",$("#cardSave"));
+  else if(k==="share")openCardSheet("プランを共有",$("#cardShare"));
+  else if(k==="png"||k==="pdf"){
+    // 画像・PDFは作成済みプランが要る。無いときはトーストで知らせてプラン工程へ誘導する
+    if(!lastPlan){toast("先にプランを作成してください");setStep("plan");return}
+    openCardSheet("保存",$("#cardExport"));
+    document.getElementById(k==="png"?"btnPng":"btnPdf").click();
+  }
+}));
 
 /* ---------- 選択シート（検索付き） ---------- */
 function openPicker({title,items,filters,render,onPick,placeholder,note}){
