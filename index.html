@@ -264,6 +264,13 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .kpi .v{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .v small{font-size:13px;color:var(--muted)}
 .kpi .d{font-size:12px;color:var(--muted)}
+.stgauge{position:relative;height:14px;border-radius:999px;background:var(--sunk);box-shadow:inset 0 1px 3px rgba(60,80,40,.18);overflow:hidden}
+.stgauge .fill{position:absolute;top:0;bottom:0}
+.stgauge .fill.ng{right:50%;background:linear-gradient(90deg,#f09595,#e5484d)}
+.stgauge .fill.ok{left:50%;background:linear-gradient(90deg,#8fd657,#57a83c)}
+.stgauge .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#46603c}
+.stgauge-lb{font-size:11.5px;font-weight:800}
+.stgauge-lb.ng{color:#c23333}.stgauge-lb.ok{color:#3f7d2c}
 .state{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;color:#fff}
 .st-ok{background:var(--rec)}.st-ng{background:var(--must)}.st-warn{background:var(--opt)}
 .hpbar{height:10px;border-radius:5px;background:#e6e1dc;overflow:hidden;display:flex;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
@@ -1088,6 +1095,14 @@ const plansOf=(ctx,list)=>UmaSim.plansFor(ctx,list);
 const firstPos=(ctx,s)=>{const pl=UmaSim.planSkill(ctx,s,.5);return pl.length?pl[0].pos:1e9};
 // 体力の不足量（持久力温存が起きなければ0）
 const shortOf=r=>r.conserveAt==null?0:r.conserveShort;
+// スタミナKPIのマージンゲージ：中央が温存回避ライン（0）、不足は左へ赤、余裕は右へ緑。目盛りはmaxHPの±30%を半幅とする
+const stGaugeHtml=(deficit,gap,maxHP)=>{
+  const half=Math.max(1,(maxHP||0)*0.3);
+  const clampPct=v=>(Math.max(0,Math.min(1,v/half))*50).toFixed(1);
+  if(deficit>0)return `<div class="stgauge" role="img" aria-label="温存回避ラインまであと約${Math.round(deficit)}"><span class="fill ng" style="width:${clampPct(deficit)}%"></span><span class="zero"></span></div><span class="stgauge-lb ng">ラインまであと約${Math.round(deficit)}</span>`;
+  const g=isFinite(gap)?gap:half,lb=isFinite(gap)?`ラインから約${Math.round(gap)}の余裕`:"ラインから十分な余裕";
+  return `<div class="stgauge" role="img" aria-label="${lb}"><span class="fill ok" style="width:${clampPct(g)}%"></span><span class="zero"></span></div><span class="stgauge-lb ok">${lb}</span>`;
+};
 // 表示・判定に使う値：白因子は手持ちと合わせたときに増える分（marg）との小さいほう
 const tierVal=x=>x.marg!=null?Math.min(x.expAdj,x.marg):x.expAdj;
 // 因子の表示名：○の因子で◎まで取れる場合は○の名前
@@ -2191,6 +2206,7 @@ function renderSheet(p){
     <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子${warnIn?'<i class="wdot"></i>':""}</button></div>
     ${sec("summary","判定サマリー",`<div class="kpis">
       <div class="kpi"><span class="k">スタミナ（持久力温存）</span><span class="v">${ok?"起きない":"−"+Math.round(m.deficit)}</span>
+        ${stGaugeHtml(m.deficit,w.conserveGap,w.maxHP)}
         <span class="d">${stState} ${conserveNote}。掛かり率${(m.rushChance*100).toFixed(1)}%を期待値で反映。${m.costHp>0?`取る予定のスキルの体力消費（${esc(m.costNames.join("・"))}：計 最大体力の${(m.costHp*100).toFixed(1)}%）を含む。`:""}${m.dbSet.gold||m.dbSet.white?`スタミナデバフ（−3%級${m.dbSet.gold}本・−1%級${m.dbSet.white}本）を受ける前提。`:""}<br>${m.dbTol<0?"スタミナデバフに耐える余裕はない":m.dbTol>=12?"スタミナデバフ（−3%級）を12本以上受けても起きない":m.dbTol===0?`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"これ以上":""}1本受けると起きる`:`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"さらに":""}${m.dbTol}本まで受けても起きない（${m.dbTol+1}本目で起きる）`}。${compNote?`位置取りの消費：${compNote}。`:""}${m.deficitRush>0?`<br>掛かりが最大12秒続くと約${Math.round(m.deficitRush)}不足（金回復 約${(m.deficitRush/m.unit).toFixed(1)}個分）`:"<br>掛かりが最大12秒続いても起きない"}</span></div>
       <div class="kpi"><span class="k">終盤の加速</span><span class="v">${A.reach1.reachPos!=null?Math.round(A.reach1.reachPos-A.reach1.lateStart)+"<small>mで最高速度</small>":"届かない"}</span>
         <span class="d">${accOk?'<span class="state st-ok">足りる</span>':'<span class="state st-ng">足りない</span>'} 加速スキルなしだと${rd(A.reach0)}で最高速度に届く。${m.accelOwn?`手持ちの加速${m.accelOwn}個で${rd(A.reach1)}に短縮`:"手持ちの終盤の加速はなし"}${A.rand?`（ランダム位置の加速${A.rand}個は数えていない）`:""}。白因子の加速をもう1個足すと最大${A.bestNext.toFixed(2)}バ身${A.bestAcc?`（${esc(A.bestAcc.s.name)}）`:""}、加速以外で因子化できるいちばん良いスキルは${A.alt.toFixed(2)}バ身${A.altSkill?`（${esc(A.altSkill.s.name)}）`:""}。${accOk?"加速以外に因子の枠を使ったほうが得なので、加速は足りています":"加速を足したほうが得なので、加速の因子を優先しましょう"}</span></div>
