@@ -94,6 +94,9 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 @keyframes cmDrawin{to{stroke-dashoffset:0}}
 .cm-mk{font-size:15px;font-weight:700}
 .cm-slab{font-size:13px;font-weight:700}
+.cmap-mini{display:grid;gap:6px;margin:0 0 10px}
+.cmap-mini .cmap-stage svg{width:100%;height:92px}
+.cm-smark{font-size:16px;font-weight:700}
 @media (prefers-reduced-motion:reduce){.cm-draw{animation:none;stroke-dashoffset:0}}
 .hint{font-size:12.5px;color:var(--muted);margin:0}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
@@ -285,13 +288,16 @@ select:focus,input:focus{border-color:var(--green);outline:none}
 .kpi .v{font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .v small{font-size:13px;color:var(--muted)}
 .kpi .d{font-size:12px;color:var(--muted)}
-.stgauge{position:relative;height:14px;border-radius:999px;background:var(--sunk);box-shadow:inset 0 1px 3px rgba(60,80,40,.18);overflow:hidden}
-.stgauge .fill{position:absolute;top:0;bottom:0}
-.stgauge .fill.ng{right:50%;background:linear-gradient(90deg,#f09595,#e5484d)}
-.stgauge .fill.ok{left:50%;background:linear-gradient(90deg,#8fd657,#57a83c)}
-.stgauge .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#46603c}
-.stgauge-lb{font-size:11.5px;font-weight:800}
-.stgauge-lb.ng{color:#c23333}.stgauge-lb.ok{color:#3f7d2c}
+.sttank{position:relative;padding:3px 0}
+.sttank-bar{position:relative;height:14px;border-radius:999px;background:var(--sunk);box-shadow:inset 0 1px 3px rgba(60,80,40,.18);overflow:hidden}
+.sttank-bar .fill{position:absolute;top:0;bottom:0;left:0;background:linear-gradient(90deg,#8fd657,#57a83c)}
+.sttank-bar .diff{position:absolute;top:0;bottom:0}
+.sttank-bar .diff.ng{background:linear-gradient(90deg,#f09595,#e5484d)}
+.sttank-bar .diff.ok{background:linear-gradient(90deg,#cdeeb2,#a8dc7f)}
+.sttank .line{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#46603c;border-radius:2px}
+.sttank-lb{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.sttank-lb .d{font-weight:800}
+.sttank-lb .d.ng{color:#c23333}.sttank-lb .d.ok{color:#3f7d2c}
 .state{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;color:#fff}
 .st-ok{background:var(--rec)}.st-ng{background:var(--must)}.st-warn{background:var(--opt)}
 .hpbar{height:10px;border-radius:5px;background:#e6e1dc;overflow:hidden;display:flex;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
@@ -461,6 +467,21 @@ body[data-step="plan"] .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px)
 .skel .sk-line{height:14px;border-radius:7px;background:linear-gradient(90deg,#e7eee0 25%,#f4f8ef 50%,#e7eee0 75%);background-size:200% 100%;animation:skel 1.2s infinite}
 @keyframes skel{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){.skel .sk-line{animation:none}}
+
+/* ボトムナビ（2026-12-20・案1）: 下部固定メニュー（育成=工程1-4 / 因子周回 / チーム / サポカ検証）。育成内だけ上部に工程タブを出す */
+:root{--bnav-h:calc(58px + env(safe-area-inset-bottom,0px))}
+body{padding-bottom:calc(var(--bnav-h) + 10px)}
+body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="verify"] nav.tabs,body[data-step="settings"] nav.tabs{display:none}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:25;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-top:2px solid var(--line);padding:5px max(8px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.bnav .in2{max-width:760px;margin:0 auto;display:flex;gap:4px}
+.bnav-i{flex:1 1 0;border:0;background:transparent;font:inherit;font-size:11px;font-weight:700;line-height:1.3;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 3px;border-radius:14px}
+.bnav-i .bic{display:grid;place-items:center;width:44px;height:24px;border-radius:999px}
+.bnav-i[aria-current="true"]{color:var(--green-d)}
+.bnav-i[aria-current="true"] .bic{background:var(--grad-green);color:#fff;box-shadow:inset 0 -2px 0 var(--green-d)}
+body[data-step="plan"] .actionbar{bottom:var(--bnav-h);padding-bottom:8px}
+body[data-step="plan"]{padding-bottom:calc(var(--bnav-h) + 72px)}
+.toast{bottom:calc(var(--bnav-h) + 10px)}
+body[data-step="plan"] .toast{bottom:calc(var(--bnav-h) + 68px)}
 </style>
 
 <header class="appbar"><div class="in">
@@ -477,9 +498,6 @@ body[data-step="plan"] .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px)
     <button class="tab" data-step="uma"><span class="no">2</span>ウマ娘</button>
     <button class="tab" data-step="deck"><span class="no">3</span>デッキ</button>
     <button class="tab" data-step="plan"><span class="no">4</span>プラン</button>
-    <button class="tab" data-step="farm"><span class="no">5</span>因子周回</button>
-    <button class="tab" data-step="team"><span class="no">6</span>チーム</button>
-    <button class="tab" data-step="verify"><span class="no">7</span>サポカ検証</button>
   </div><div class="planprog" id="planProg" hidden><span id="planProgLab"></span><div class="bar"><i id="planProgBar"></i></div></div></nav>
 
   <section class="panel" id="p-race">
@@ -699,6 +717,13 @@ body[data-step="plan"] .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px)
   <button type="button" class="btn" data-proxy="btnSavePlan">控える</button>
 </div></div>
 
+<nav class="bnav" aria-label="メインメニュー"><div class="in2">
+  <button type="button" class="bnav-i" data-bnav="ikusei" aria-current="true"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span>育成</button>
+  <button type="button" class="bnav-i" data-bnav="farm" aria-current="false"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span>因子周回</button>
+  <button type="button" class="bnav-i" data-bnav="team" aria-current="false"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>チーム</button>
+  <button type="button" class="bnav-i" data-bnav="verify" aria-current="false"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>サポカ検証</button>
+</div></nav>
+
 <script src="engine/umasim.js?v=8392a84883"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -828,6 +853,13 @@ function renderTabProgress(){
   const n=Object.values(core).filter(Boolean).length,box=$("#planProg");
   if(box){box.hidden=false;$("#planProgLab").textContent="プランの完成度 "+n+"/4";$("#planProgBar").style.width=(n/4*100)+"%"}
 }
+/* ボトムナビ（案1）: 工程1-4を「育成」グループとして下部メニューにまとめる */
+const BNAV_GROUP={race:"ikusei",uma:"ikusei",deck:"ikusei",plan:"ikusei",farm:"farm",team:"team",verify:"verify"};
+let lastIkusei="race";
+function renderBnav(){
+  const g=BNAV_GROUP[document.body.dataset.step||"race"];
+  document.querySelectorAll(".bnav-i").forEach(b=>b.setAttribute("aria-current",b.dataset.bnav===g?"true":"false"));
+}
 function setStep(name){
   document.body.dataset.step=name;
   document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-current",b.dataset.step===name?"true":"false"));
@@ -839,7 +871,9 @@ function setStep(name){
   if(name==="settings")renderSettings();
   $("#gearBtn").setAttribute("aria-pressed",name==="settings"?"true":"false");
   if(name!=="settings")lastStep=name;
+  if(BNAV_GROUP[name]==="ikusei")lastIkusei=name;
   renderTabProgress();
+  renderBnav();
   window.scrollTo({top:0});
 }
 let lastStep="race";
@@ -848,6 +882,12 @@ $("#setBack").addEventListener("click",()=>setStep(lastStep));
 try{$("#advSet").open=localStorage.getItem("umaplan2.advSet")==="1"}catch(e){}
 $("#advSet").addEventListener("toggle",()=>{try{localStorage.setItem("umaplan2.advSet",$("#advSet").open?"1":"0")}catch(e){}});
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setStep(b.dataset.step)));
+document.querySelectorAll(".bnav-i").forEach(b=>b.addEventListener("click",()=>{
+  const k=b.dataset.bnav;
+  if(k==="ikusei"){if(BNAV_GROUP[document.body.dataset.step]!=="ikusei")setStep(lastIkusei)}
+  else setStep(k);
+}));
+renderBnav();
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setStep(b.dataset.go)));
 const dirty=()=>{planDirty=true;persist();if(D)renderPresets()};
 
@@ -933,15 +973,15 @@ function renderFacts(){const c=course();
     .map(([k,v])=>`<span class="fact">${k} <b>${esc(v)}</b></span>`).join("");renderCourseMap()}
 $("#track").addEventListener("change",e=>{const c=D.courses.find(x=>x.track===e.target.value&&x.sections.length);if(c){st.courseId=c.id;st.apt=null;dirty();renderRace();renderUma()}});
 $("#course").addEventListener("change",e=>{st.courseId=e.target.value;st.apt=null;dirty();renderFacts();renderUma()});
-// [CMAP-BEGIN] コース図（実測2.5D／模式図フォールバック）。ジオメトリは data/course-geo.json を遅延読み込みする
+// [CMAP-BEGIN] コース図（実測2.5Dのみ。実測ループのないコースは表示しない）。ジオメトリは data/course-geo.json を遅延読み込みする
 const CM_EXAG=10,CM_SQUASH=0.55; // 高低差の誇張は×10固定（ユーザー指定）
 const CM_PHASES=[["early","序盤","#8a8f98"],["mid","中盤","#57a7d8"],["late","終盤","#f2a541"],["spurt","スパート","#e5484d"]];
 let CM_GEO=null; // null=未読込 / "loading" / false=読込失敗（図は出さない）
 function cmEnsureGeo(){
   if(CM_GEO!==null)return;
   CM_GEO="loading";
-  fetch("data/course-geo.json?v=475d871f9e",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
-    .then(g=>{CM_GEO=g;renderCourseMap()}).catch(e=>{console.warn("course-geo load failed",e);CM_GEO=false;renderCourseMap()});
+  fetch("data/course-geo.json?v=eebdebbac9",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(g=>{CM_GEO=g;renderCourseMap();renderPlanCourseMap()}).catch(e=>{console.warn("course-geo load failed",e);CM_GEO=false;renderCourseMap();renderPlanCourseMap()});
 }
 function cmPtAt(loop,startIdx,m){
   const n=loop.n||loop.pts.length,step=loop.step;
@@ -1012,40 +1052,6 @@ function cmSvg25D(c,loop){
   if(D>loop.lap)note+=" 距離が1周を超えるため、コースを複数周回します。";
   return {viewBox,body:h,note};
 }
-// v1模式図: sections（直線／コーナー）から概形を作る。sectionsが無い直線コースは直線で描く
-function cmBuildPoints(c){
-  const secs=[...(c.sections||[])].sort((a,b)=>a.start-b.start);
-  const tc=secs.filter(s=>s.kind==="corner").reduce((a,s)=>a+s.end-s.start,0);
-  if(!secs.length||tc<=0){const pts=[];for(let m=0;m<=c.dist;m+=5)pts.push([m,0,m]);if(pts[pts.length-1][2]<c.dist)pts.push([c.dist,0,c.dist]);return pts}
-  const sign=c.dir==="右"?1:-1,ds=5,pts=[[0,0,0]];
-  let x=0,y=0,hd=0;
-  for(const s of secs){const L=s.end-s.start,n=Math.max(1,Math.round(L/ds)),turn=s.kind==="corner"?sign*2*Math.PI*(L/tc):0;
-    for(let i=0;i<n;i++){if(s.kind==="corner")hd+=turn/n;x+=Math.cos(hd)*ds;y+=Math.sin(hd)*ds;pts.push([x,y,s.start+(i+1)*ds])}}
-  return pts;
-}
-function cmSvgSchematic(c){
-  const pts=cmBuildPoints(c);
-  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-  const W=640,H=400,mgn=46,sc=Math.min((W-2*mgn)/((maxx-minx)||1),(H-2*mgn)/((maxy-miny)||1));
-  const ox=(W-(maxx-minx)*sc)/2,oy=(H-(maxy-miny)*sc)/2;
-  const P=p=>[ox+(p[0]-minx)*sc,oy+(p[1]-miny)*sc];
-  const dstr=pts.map((p,i)=>{const q=P(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" ");
-  let h=`<path d="${dstr}" fill="none" stroke="#d8e8cf" stroke-width="15" stroke-linecap="round"/>`;
-  h+=`<path class="cm-draw" pathLength="1" d="${dstr}" fill="none" stroke="#7bc843" stroke-width="3.5" stroke-linecap="round"/>`;
-  const seg=(a,b,color)=>{
-    const sub=pts.filter(p=>p[2]>=a&&p[2]<=b);if(sub.length<2)return "";
-    const dd=sub.map((p,i)=>{const q=P(p);return (i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)}).join(" ");
-    return `<path d="${dd}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" opacity="0.9"/>`};
-  CM_PHASES.forEach(([k,,color])=>{if(c.phases&&c.phases[k])h+=seg(c.phases[k][0],c.phases[k][1],color)});
-  const at=m=>{let best=pts[0],bd=1e9;for(const p of pts){const dd=Math.abs(p[2]-m);if(dd<bd){bd=dd;best=p}}return P(best)};
-  (c.slopes||[]).forEach(s=>{const q=at((s.start+s.end)/2),up=s.grade>0;
-    h+=`<text x="${q[0].toFixed(1)}" y="${(q[1]-10).toFixed(1)}" font-size="15" font-weight="700" text-anchor="middle" fill="${up?"#d2691e":"#3a7bd5"}">${up?"▲":"▼"}</text>`});
-  const st=at(0),go=at(c.dist);
-  h+=`<circle cx="${st[0].toFixed(1)}" cy="${st[1].toFixed(1)}" r="9" fill="#4f9a22"/><text class="cm-mk" x="${st[0].toFixed(1)}" y="${(st[1]+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">S</text>`;
-  h+=`<circle cx="${go[0].toFixed(1)}" cy="${go[1].toFixed(1)}" r="9" fill="#e5484d"/><text class="cm-mk" x="${go[0].toFixed(1)}" y="${(go[1]+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">G</text>`;
-  return {viewBox:`0 0 ${W} ${H}`,body:h};
-}
 function renderCourseMap(){
   const box=$("#courseMap");if(!box)return;
   const c=course();if(!c){box.hidden=true;return}
@@ -1058,16 +1064,63 @@ function renderCourseMap(){
   if(CM_GEO===false){box.hidden=true;return}
   legend.innerHTML=CM_PHASES.map(([,l,col])=>`<span><b style="background:${col}"></b>${l}</span>`).join("")+`<span>▲ 上り坂／▼ 下り坂</span><span>S スタート／G ゴール</span>`;
   const loopKey=CM_GEO.courseLoop[c.id],loop=loopKey?CM_GEO.loops[loopKey]:null;
-  if(loop){
-    const r=cmSvg25D(c,loop);
-    badge.textContent="コース図（実測形状）";badge.className="cmap-badge";
-    svg.setAttribute("viewBox",r.viewBox);svg.innerHTML=r.body;note.textContent=r.note;
-  }else{
-    const r=cmSvgSchematic(c);
-    badge.textContent="コース図（模式図）";badge.className="cmap-badge schematic";
-    svg.setAttribute("viewBox",r.viewBox);svg.innerHTML=r.body;
-    note.innerHTML="実測形状データがないコースのため、区間構成から生成した<b>模式図</b>です（実際のコース形状ではありません）。坂の位置とフェイズの色分けはプランナーデータに基づきます。";
-  }
+  if(!loop){box.hidden=true;return}
+  const r=cmSvg25D(c,loop);
+  badge.textContent="コース図（実測形状）";badge.className="cmap-badge";
+  svg.setAttribute("viewBox",r.viewBox);svg.innerHTML=r.body;note.textContent=r.note;
+  box.hidden=false;
+}
+// 結果（プラン）画面用ミニ版: 地面＋持ち上げラインの簡略形（高低差ラベルなし、坂は▲▼マーカーのみ、帯状に平たくする）
+const CM_SQUASH_MINI=0.35;
+function cmMiniSvg25D(c,loop){
+  const D=c.dist,startIdx=loop.goal-D/loop.step,elev=cmMakeElev(c),slopes=cmMergedSlopes(c);
+  const ys=loop.pts.map(p=>p[1]),cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const groundY=y=>cy+(y-cy)*CM_SQUASH_MINI;
+  const lifted=m=>{const g=cmPtAt(loop,startIdx,m);return [g[0],groundY(g[1])-elev(m)*CM_EXAG]};
+  const ground=m=>{const g=cmPtAt(loop,startIdx,m);return [g[0],groundY(g[1])]};
+  const sampleSet=new Set([0,D]);
+  for(let m=0;m<=D;m+=6)sampleSet.add(m);
+  slopes.forEach(s=>{sampleSet.add(s.a);sampleSet.add(s.b)});
+  CM_PHASES.forEach(([k])=>{if(c.phases&&c.phases[k]){sampleSet.add(c.phases[k][0]);sampleSet.add(c.phases[k][1])}});
+  const samples=[...sampleSet].filter(m=>m>=0&&m<=D).sort((a,b)=>a-b);
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  const grow=(x,y)=>{minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y)};
+  loop.pts.forEach(p=>grow(p[0],groundY(p[1])));
+  samples.forEach(m=>{const p=lifted(m);grow(p[0],p[1])});
+  slopes.forEach(s=>{const p=lifted((s.a+s.b)/2);grow(p[0],p[1]-26)});
+  const pad=12,viewBox=`${minX-pad} ${minY-pad} ${maxX-minX+pad*2} ${maxY-minY+pad*2}`;
+  let h="";
+  h+=`<path class="cm-loopbase" d="M${loop.pts.map(p=>p[0].toFixed(1)+" "+groundY(p[1]).toFixed(1)).join(" L")} Z"/>`;
+  h+=`<path class="cm-racebase" d="M${samples.map(m=>ground(m)).map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")}"/>`;
+  slopes.forEach(s=>{const col=s.g>0?"#e08a3c":"#57a7d8";
+    [s.a,s.b].forEach(m=>{const g=ground(m),l=lifted(m);h+=`<path class="cm-guide" stroke="${col}" d="M${l[0].toFixed(1)} ${l[1].toFixed(1)} L${g[0].toFixed(1)} ${g[1].toFixed(1)}"/>`})});
+  CM_PHASES.forEach(([k,,color])=>{
+    if(!c.phases||!c.phases[k])return;
+    const [a,b]=c.phases[k];if(b<=a)return;
+    const ms=samples.filter(m=>m>=a&&m<=b);
+    if(!ms.includes(a))ms.unshift(a);
+    if(!ms.includes(b))ms.push(b);
+    h+=`<path class="cm-seg" style="stroke:${color}" d="M${ms.map(m=>lifted(m)).map(p=>p.map(v=>v.toFixed(1)).join(" ")).join(" L")}"/>`;
+  });
+  slopes.forEach(s=>{const [x,y]=lifted((s.a+s.b)/2),up=s.g>0;
+    h+=`<text class="cm-smark" x="${x.toFixed(1)}" y="${(y-9).toFixed(1)}" fill="${up?"#d2691e":"#3a7bd5"}" text-anchor="middle">${up?"▲":"▼"}</text>`});
+  const [sx,sy]=lifted(0),[gx,gy]=lifted(D);
+  h+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="#4f9a22"/><text class="cm-mk" x="${sx.toFixed(1)}" y="${(sy+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">S</text>`;
+  h+=`<circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="9" fill="#e5484d"/><text class="cm-mk" x="${gx.toFixed(1)}" y="${(gy+1).toFixed(1)}" fill="#fff" text-anchor="middle" dominant-baseline="middle">G</text>`;
+  return {viewBox,body:h};
+}
+// 結果画面の判定サマリー内ミニ版。表示中のプランのコース（lastPlan.c）に連動し、未計算時・実測ループのないコースでは出さない
+function renderPlanCourseMap(){
+  const box=document.querySelector("#planCourseMap");if(!box)return;
+  const c=lastPlan&&lastPlan.c;
+  if(!c){box.hidden=true;box.innerHTML="";return}
+  if(CM_GEO===null||CM_GEO==="loading"){cmEnsureGeo();box.hidden=true;return}
+  if(CM_GEO===false){box.hidden=true;return}
+  const loopKey=CM_GEO.courseLoop[c.id],loop=loopKey?CM_GEO.loops[loopKey]:null;
+  if(!loop){box.hidden=true;box.innerHTML="";return}
+  const legend=CM_PHASES.map(([,l,col])=>`<span><b style="background:${col}"></b>${l}</span>`).join("")+`<span>▲ 上り坂／▼ 下り坂</span>`;
+  const r=cmMiniSvg25D(c,loop);
+  box.innerHTML=`<div class="cmap-head"><span class="cmap-badge">コース図（実測形状）</span><span class="cmap-lg">${legend}<span>高低差は近似</span></span></div><div class="cmap-stage"><svg viewBox="${r.viewBox}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="コース図（ミニ・実測形状）">${r.body}</svg></div>`;
   box.hidden=false;
 }
 // [CMAP-END]
@@ -1261,13 +1314,23 @@ const plansOf=(ctx,list)=>UmaSim.plansFor(ctx,list);
 const firstPos=(ctx,s)=>{const pl=UmaSim.planSkill(ctx,s,.5);return pl.length?pl[0].pos:1e9};
 // 体力の不足量（持久力温存が起きなければ0）
 const shortOf=r=>r.conserveAt==null?0:r.conserveShort;
-// スタミナKPIのマージンゲージ：中央が温存回避ライン（0）、不足は左へ赤、余裕は右へ緑。目盛りはmaxHPの±30%を半幅とする
+// スタミナKPIのタンクゲージ：塗り＝現在、縦線＝必要ライン、差分区間だけ色を変える。
+// deficit/gap は最も厳しい中盤チェックポイントでの「必要量との差」で、その地点の残りHPの絶対値は無い。
+// そのため最大体力を必要ラインの目盛り基準とし、現在＝最大体力∓マージンとして相対配置する（右端は大きい方×1.06）。
 const stGaugeHtml=(deficit,gap,maxHP)=>{
-  const half=Math.max(1,(maxHP||0)*0.3);
-  const clampPct=v=>(Math.max(0,Math.min(1,v/half))*50).toFixed(1);
-  if(deficit>0)return `<div class="stgauge" role="img" aria-label="温存回避ラインまであと約${Math.round(deficit)}"><span class="fill ng" style="width:${clampPct(deficit)}%"></span><span class="zero"></span></div><span class="stgauge-lb ng">ラインまであと約${Math.round(deficit)}</span>`;
-  const g=isFinite(gap)?gap:half,lb=isFinite(gap)?`ラインから約${Math.round(gap)}の余裕`:"ラインから十分な余裕";
-  return `<div class="stgauge" role="img" aria-label="${lb}"><span class="fill ok" style="width:${clampPct(g)}%"></span><span class="zero"></span></div><span class="stgauge-lb ok">${lb}</span>`;
+  const M=Math.max(1,maxHP||0),fmt=n=>Math.round(n).toLocaleString("ja-JP");
+  if(deficit>0){
+    const cur=Math.max(0,M-deficit),ax=M*1.06;
+    const cw=(cur/ax*100).toFixed(1),lw=(M/ax*100).toFixed(1),dw=((M-cur)/ax*100).toFixed(1);
+    return `<div class="sttank" role="img" aria-label="必要ラインまであと約${Math.round(deficit)}不足"><div class="sttank-bar"><span class="fill" style="width:${cw}%"></span><span class="diff ng" style="left:${cw}%;width:${dw}%"></span></div><span class="line" style="left:${lw}%"></span></div><div class="sttank-lb"><span>現在 ${fmt(cur)}</span><span>必要ライン ${fmt(M)}</span><span class="d ng">不足 ${fmt(deficit)}</span></div>`;
+  }
+  if(isFinite(gap)){
+    const g=Math.max(0,gap),cur=M+g,ax=cur*1.06;
+    const lw=(M/ax*100).toFixed(1),cw=(cur/ax*100).toFixed(1),dw=(g/ax*100).toFixed(1);
+    return `<div class="sttank" role="img" aria-label="必要ラインから約${Math.round(g)}の余裕"><div class="sttank-bar"><span class="fill" style="width:${cw}%"></span><span class="diff ok" style="left:${lw}%;width:${dw}%"></span></div><span class="line" style="left:${lw}%"></span></div><div class="sttank-lb"><span>現在 ${fmt(cur)}</span><span>必要ライン ${fmt(M)}</span><span class="d ok">余裕 +${fmt(g)}</span></div>`;
+  }
+  const lw=(100/1.06).toFixed(1);
+  return `<div class="sttank" role="img" aria-label="必要ラインから十分な余裕"><div class="sttank-bar"><span class="fill" style="width:100%"></span></div><span class="line" style="left:${lw}%"></span></div><div class="sttank-lb"><span>現在 ${fmt(M)}以上</span><span>必要ライン ${fmt(M)}</span><span class="d ok">十分な余裕</span></div>`;
 };
 // 表示・判定に使う値：白因子は手持ちと合わせたときに増える分（marg）との小さいほう
 const tierVal=x=>x.marg!=null?Math.min(x.expAdj,x.marg):x.expAdj;
@@ -2370,7 +2433,7 @@ function renderSheet(p){
     </div>
     ${todoHtml}
     <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子${warnIn?'<i class="wdot"></i>':""}</button></div>
-    ${sec("summary","判定サマリー",`<div class="kpis">
+    ${sec("summary","判定サマリー",`<div class="cmap-mini" id="planCourseMap" hidden></div><div class="kpis">
       <div class="kpi"><span class="k">スタミナ（持久力温存）</span><span class="v">${ok?"起きない":"−"+Math.round(m.deficit)}</span>
         ${stGaugeHtml(m.deficit,w.conserveGap,w.maxHP)}
         <span class="d">${stState} ${conserveNote}。掛かり率${(m.rushChance*100).toFixed(1)}%を期待値で反映。${m.costHp>0?`取る予定のスキルの体力消費（${esc(m.costNames.join("・"))}：計 最大体力の${(m.costHp*100).toFixed(1)}%）を含む。`:""}${m.dbSet.gold||m.dbSet.white?`スタミナデバフ（−3%級${m.dbSet.gold}本・−1%級${m.dbSet.white}本）を受ける前提。`:""}<br>${m.dbTol<0?"スタミナデバフに耐える余裕はない":m.dbTol>=12?"スタミナデバフ（−3%級）を12本以上受けても起きない":m.dbTol===0?`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"これ以上":""}1本受けると起きる`:`スタミナデバフ（−3%級）を${m.dbSet.gold||m.dbSet.white?"さらに":""}${m.dbTol}本まで受けても起きない（${m.dbTol+1}本目で起きる）`}。${compNote?`位置取りの消費：${compNote}。`:""}${m.deficitRush>0?`<br>掛かりが最大12秒続くと約${Math.round(m.deficitRush)}不足（金回復 約${(m.deficitRush/m.unit).toFixed(1)}個分）`:"<br>掛かりが最大12秒続いても起きない"}</span></div>
@@ -2401,6 +2464,7 @@ function renderSheet(p){
   const setView=v=>{planView=v;LS.set("umaplan2.planView",v);$("#sheet").dataset.view=v;$("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pv===v?"true":"false"))};
   $("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.pv)));
   setView(planView);
+  renderPlanCourseMap();
   $("#sheet").querySelectorAll("[data-jump]").forEach(b=>b.addEventListener("click",()=>{
     if(b.dataset.jump.startsWith("step:")){setStep(b.dataset.jump.slice(5));return}
     const el=$("#sheet").querySelector(`details.sec[data-sec="${b.dataset.jump}"]`);if(!el)return;
