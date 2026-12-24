@@ -357,6 +357,13 @@ details.sec>summary .ribbon{white-space:nowrap;flex:0 0 auto}
 .pvsw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--sunk);border-radius:999px;padding:4px;border:2px solid var(--line)}
 .pvsw button{border:0;background:transparent;font:inherit;font-weight:800;font-size:14px;color:var(--muted);border-radius:999px;min-height:42px;cursor:pointer;position:relative}
 .pvsw button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.pvsw.two{grid-template-columns:1fr 1fr}
+#teamCmp,#teamSup{display:grid;gap:14px}
+#teamCmp[hidden],#teamSup[hidden]{display:none}
+.sup-cat{font-weight:800;font-size:13.5px;color:var(--green-dd);margin:12px 0 0}
+.sup-badge{display:inline-block;font-size:10.5px;font-weight:800;border-radius:999px;padding:0 6px;background:var(--green-soft);color:var(--green-dd);margin-left:4px;vertical-align:1px}
+.sup-badge.neg{background:#f9e4e4;color:#a33333}
+.sup-neg{color:var(--muted);font-weight:700;font-size:13px;white-space:nowrap}
 .wdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d93a3a;margin-left:6px;vertical-align:middle}
 .todo{border-radius:14px;border:2px solid var(--line);background:#fff;padding:10px 12px;display:grid;gap:8px}
 .todo-h{font-weight:800;font-size:15px}
@@ -659,12 +666,22 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
   </section>
 
   <section class="panel" id="p-team" hidden>
+    <div class="pvsw two" role="group" aria-label="チームの表示切り替え"><button type="button" data-tv="cmp" aria-pressed="true">因子比較</button><button type="button" data-tv="sup" aria-pressed="false">サポート</button></div>
+    <div id="teamCmp">
     <div class="card"><div class="card-h"><span class="mk"></span><h2>チームの因子比較</h2></div><div class="card-b">
       <p class="hint ex">同じレースに出す2〜3人で、必要な因子を並べて比べます。レース条件・デッキ・目標ステータス・SPなどは、プランの設定（1人目）をそのまま使います。育成ウマ娘と同じキャラのサポートカードは編成できないため、自動で外して計算します。継承固有は各ウマ娘のおすすめを使います。</p>
       <div class="tmem" id="teamMembers"></div>
       <div class="btnrow"><button class="btn grow" type="button" id="teamAdd">ウマ娘を追加（最大3人）</button><button class="btn primary grow" type="button" id="teamRun">比較する</button></div>
     </div></div>
     <div id="teamOut"></div>
+    </div>
+    <div id="teamSup" hidden>
+      <div class="card"><div class="card-h"><span class="mk"></span><h2>サポート（パッシブ因子の準備）</h2></div><div class="card-b">
+        <p class="hint ex">ルミナス・スペクトラムのように「スキルをたくさん発動すると効く」スキルは、レースの最初から発動するパッシブスキルを因子で持っておくと、条件を満たしやすくなります。レース条件を選ぶと、その条件で発動するパッシブを一覧にします。狙うパッシブにチェックを入れると、本育成・因子周回のサポカ編成案と、レンタル検索（ウマ娘DB）を用意します。</p>
+        <div id="supBody"></div>
+      </div></div>
+      <div id="supOut"></div>
+    </div>
   </section>
 
   <section class="panel" id="p-verify" hidden>
@@ -2408,6 +2425,7 @@ function renderTeam(){
     pickChara("ウマ娘を選ぶ",c=>{st.team[i].charaId=c.id;persist();renderTeam()})}));
   $("#teamMembers").querySelectorAll("[data-tdel]").forEach(b=>b.addEventListener("click",()=>{st.team.splice(+b.dataset.tdel,1);persist();renderTeam()}));
   $("#teamAdd").disabled=st.team.length>=2;
+  renderSup();
 }
 $("#teamAdd").addEventListener("click",()=>{st.team=st.team||[];if(st.team.length>=2)return;st.team.push({charaId:null,style:st.style});persist();renderTeam()});
 // 1人分のプランを、育成ウマ娘・脚質だけ差し替えて計算する（st を一時的に書き換え、終わったら元に戻す）
@@ -2448,6 +2466,135 @@ async function runTeam(){
   finally{computing=false;doneBusy()}
 }
 $("#teamRun").addEventListener("click",runTeam);
+
+/* ---------- 6b. チーム：サポート（パッシブ因子の準備） ---------- */
+// 「バッファー能力」の判定：発動条件にスキル発動回数（activate_count_all）または
+// 能力を引き出すスキル（＝パッシブ）の発動回数（activate_count_param_skill）を含むスキル。
+// 開幕から発動するパッシブを因子で用意しておくと、その回数を稼ぎやすくなる。
+const SUP={inited:false,view:"cmp",charaId:"",courseId:null,style:"差し",season:"春",weather:"晴",ground:"良",targets:new Set()};
+const SUP_TRACK_ID={"111":10101,"112":10201,"113":10103,"114":10104,"115":10105,"116":10202,"117":10203};
+const supTrackId=c=>c.trackId||(SUP_TRACK_ID[String(c.id).slice(0,3)]||10000+Math.floor((Number(c.id)%10000)/100));
+function supInit(){if(SUP.inited||!D)return;SUP.inited=true;SUP.courseId=st.courseId;SUP.style=st.style;SUP.season=st.season;SUP.weather=st.weather;SUP.ground=st.ground}
+function supLoadPlan(){SUP.courseId=st.courseId;SUP.style=st.style;SUP.season=st.season;SUP.weather=st.weather;SUP.ground=st.ground;renderSup();toast("プランのレース条件を読み込みました")}
+function setTeamView(v){SUP.view=v;const cmp=$("#teamCmp"),sup=$("#teamSup");if(cmp)cmp.hidden=v!=="cmp";if(sup)sup.hidden=v!=="sup";
+  document.querySelectorAll("[data-tv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tv===v?"true":"false"));if(v==="sup")renderSup()}
+document.querySelectorAll("[data-tv]").forEach(b=>b.addEventListener("click",()=>setTeamView(b.dataset.tv)));
+const supIsBufferSkill=s=>(s.ep||[]).some(e=>[...(e.conditions||[]),...(e.preconditions||[])].some(c=>"activate_count_all" in c||"activate_count_param_skill" in c));
+let SUP_BUF=null;
+function supBuffers(){if(SUP_BUF)return SUP_BUF;const bs=D.skills.filter(supIsBufferSkill),charas=[];
+  for(const ch of D.charas){const ids=new Set([ch.uniqueSkillId,...(ch.ownSkillIds||[]),...(ch.awakeningSkillIds||[])]);
+    for(const u of ch.upgrades||[]){ids.add(u.skillId);if(u.baseId)ids.add(u.baseId)}
+    const hit=bs.filter(s=>ids.has(s.id));if(hit.length)charas.push({ch,skills:hit})}
+  charas.sort((a,b)=>a.ch.name.localeCompare(b.ch.name,"ja")||a.ch.title.localeCompare(b.ch.title,"ja"));
+  return SUP_BUF={skills:bs,charas}}
+function supBufNote(s){const out=[];for(const e of s.ep||[])for(const c of [...(e.conditions||[]),...(e.preconditions||[])]){
+    if(c.activate_count_all)out.push(`スキルを${c.activate_count_all.map(x=>x.value).join("／")}回以上発動すると発動`);
+    if(c.activate_count_param_skill)out.push(`能力を引き出すスキル（パッシブ）を${c.activate_count_param_skill.map(x=>x.value).join("／")}回以上発動すると発動`)}
+  return[...new Set(out)].join("・")}
+function supCharaHit(){if(!SUP.charaId)return null;return supBuffers().charas.find(x=>String(x.ch.id)===String(SUP.charaId))||null}
+function supOwnedGroups(ch){const g=new Set();for(const id of [ch.uniqueSkillId,...(ch.ownSkillIds||[]),...(ch.awakeningSkillIds||[])]){const s=SK[id];if(s)g.add(gOf(s))}return g}
+function supCtx(){const c=CO[SUP.courseId]||D.courses[0];return{c,trackId:supTrackId(c),dir:c.dir,surface:c.surface,dist:distCat(c.dist),style:SUP.style,season:SUP.season,weather:SUP.weather,ground:SUP.ground,basis:c.dist%400===0}}
+function supCondOk(cond,ctx){for(const [k,v] of Object.entries(cond||{})){
+    if(k==="anyOf"){if(!v.some(sub=>supCondOk(sub,ctx)))return false}
+    else if(k==="basisDistance"){if(!!v!==ctx.basis)return false}
+    else if(k==="trackId"){if(!v.map(Number).includes(ctx.trackId))return false}
+    else if(k==="dir"||k==="surface"||k==="dist"||k==="style"||k==="season"||k==="weather"||k==="ground"){if(!v.includes(ctx[k]))return false}
+    else return false}
+  return true}
+const SUP_CATS=["レース場","回り","バ場","距離","脚質","季節","天候","馬場状態","根幹・非根幹","複合条件"];
+function supCat(s){const ks=Object.keys(s.cond||{});
+  if(ks.includes("trackId"))return"レース場";if(ks.length!==1)return"複合条件";
+  return{dir:"回り",surface:"バ場",dist:"距離",style:"脚質",season:"季節",weather:"天候",ground:"馬場状態",basisDistance:"根幹・非根幹",anyOf:"複合条件"}[ks[0]]||"複合条件"}
+function supPassives(ctx){const hit=D.skills.filter(s=>isPassive(s)&&s.cond&&Object.keys(s.cond).length&&supCondOk(s.cond,ctx));
+  const by=new Map();for(const s of hit){const c=supCat(s);if(!by.has(c))by.set(c,[]);by.get(c).push(s)}
+  for(const l of by.values())l.sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+  return SUP_CATS.filter(c=>by.has(c)).map(c=>[c,by.get(c)])}
+function supUnteachable(targets){const all=new Set();for(const sp of D.supports)for(const g of whiteGroups(sp))all.add(g);return targets.filter(s=>!all.has(gOf(s)))}
+// farmDeck と同じ貪欲カバー（対象は同格扱い）。excludeNames＝編成できないカード名（本人のカード）
+function supDeckPick(targets,opt={}){const want=new Map();for(const s of targets)if(!want.has(gOf(s)))want.set(gOf(s),{id:s.id});
+  if(!want.size)return null;
+  const cards=D.supports.filter(sp=>sp.rarity!=="R"&&!(opt.excludeNames&&opt.excludeNames.has(sp.name)))
+    .map(sp=>({sp,g:new Set(whiteGroups(sp).filter(x=>want.has(x)))})).filter(c=>c.g.size);
+  const picked=[],covered=new Set();
+  for(let n=0;n<6&&cards.length;n++){let best=null,bs=0;
+    for(const c of cards){if(picked.includes(c))continue;let sc=0;for(const g of c.g)if(!covered.has(g))sc++;sc+=c.sp.rarity==="SSR"?0.01:0;if(sc>bs){bs=sc;best=c}}
+    if(!best||bs<1)break;picked.push(best);best.newG=[...best.g].filter(g=>!covered.has(g));best.newG.forEach(g=>covered.add(g))}
+  const others=cards.filter(c=>!picked.includes(c)&&c.g.size>=2)
+    .map(c=>({...c,score:[...c.g].filter(g=>!covered.has(g)).length+(c.sp.rarity==="SSR"?0.01:0)}))
+    .sort((a,b)=>b.score-a.score||b.g.size-a.g.size).slice(0,10);
+  return{picked,others,hit:targets.filter(s=>covered.has(gOf(s))).length,all:targets.length,name:g=>SK[want.get(g).id].name,unteachable:supUnteachable(targets)}}
+function supDeckHtml(deck,title,note){if(!deck)return"";
+  const slot=(c,i)=>`<div class="slot"><div class="top">${i!=null?`<span class="no">${i+1}</span>`:""}<span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span>${i==null?`<span class="hint" style="margin-left:auto">${c.g.size}種類</span>`:""}</div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${(i!=null?c.newG:[...c.g]).map(g=>`<span class="chip">${esc(deck.name(g))}</span>`).join("")}</div></div>`;
+  return `<div class="card"><div class="card-h"><span class="mk"></span><h2>${title}</h2></div><div class="card-b">
+   <p class="hint ex">${note}</p>
+   ${deck.picked.length?`<div class="deck farm">${deck.picked.map((c,i)=>slot(c,i)).join("")}</div>
+   <p class="hint">カバー：対象 ${deck.hit}/${deck.all} 種類${deck.unteachable.length?`<br>どのカードのヒントにもないため、因子で用意するもの：${deck.unteachable.map(s=>esc(s.name)).join("・")}`:""}</p>
+   ${deck.others.length?`<details class="tier sub"><summary class="tier-h"><span class="tg" style="background:var(--opt)">その他の候補</span><span class="n">${deck.others.length}枚</span><span class="chev" aria-hidden="true"></span></summary>
+     <p class="hint ex">デッキ案に入らなかったカードのうち、狙うパッシブのヒントを2種類以上持つものです（入れ替え候補）。</p>
+     <div class="deck farm">${deck.others.map(c=>slot(c,null)).join("")}</div></details>`:""}`
+   :`<p class="hint">対象のパッシブのヒントを持つカードがありません。</p>`}
+  </div></div>`}
+function supBufInfoHtml(){const hit=supCharaHit();
+  if(!hit)return `<p class="hint ex">発動条件に「スキルを◯回以上発動」などを含むスキル（固有・覚醒・進化）を持つウマ娘です。選ぶと、そのウマ娘が自分で持っているパッシブに「所持」の印が付き、本育成のデッキ案では対象から外れます。</p>`;
+  return `<div class="pdb" style="margin-top:8px"><p class="hint" style="margin:0"><b>${esc(hit.ch.title)}${esc(hit.ch.name)}</b> のバッファー能力：</p>${hit.skills.map(s=>`<p class="hint" style="margin:4px 0 0"><b>${esc(s.name)}</b>：${esc(s.desc||"")}${supBufNote(s)?`（${esc(supBufNote(s))}）`:""}</p>`).join("")}</div>`}
+function renderSup(){if(!D)return;supInit();const body=$("#supBody");if(!body)return;
+  const buf=supBuffers(),cur=CO[SUP.courseId]||D.courses[0];
+  const tracks=[...new Set(D.courses.map(c=>c.track))].sort((a,b)=>(TRACK_ORDER.indexOf(a)+99)%999-(TRACK_ORDER.indexOf(b)+99)%999);
+  body.innerHTML=`
+   <p class="lbl">バッファー能力を持つウマ娘（任意）</p>
+   <label class="f"><select id="supChara"><option value="">選択しない</option>${buf.charas.map(x=>`<option value="${esc(x.ch.id)}"${String(x.ch.id)===String(SUP.charaId)?" selected":""}>${esc(x.ch.title)}${esc(x.ch.name)}（${x.skills.map(s=>esc(s.name)).join("・")}）</option>`).join("")}</select></label>
+   <div id="supBufInfo">${supBufInfoHtml()}</div>
+   <p class="lbl" style="margin-top:12px">レース条件 <button type="button" class="btn sm" id="supSync">プランの条件を読み込む</button></p>
+   <div class="grid2">
+     <label class="f">レース場<select id="supTrack">${tracks.map(t=>`<option value="${esc(t)}"${t===cur.track?" selected":""}>${esc(t)}</option>`).join("")}</select></label>
+     <label class="f">コース<select id="supCourse">${D.courses.filter(c=>c.track===cur.track&&c.sections.length).map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(cur.id)?" selected":""}>${esc(courseLabel(c))}</option>`).join("")}</select></label>
+   </div>
+   <p class="lbl" style="margin-top:8px">脚質</p><div class="seg" id="supStyle"></div>
+   <div class="grid2" style="margin-top:8px">
+     <label class="f">季節<select id="supSeason">${["春","夏","秋","冬"].map(v=>`<option${v===SUP.season?" selected":""}>${v}</option>`).join("")}</select></label>
+     <label class="f">天気<select id="supWeather">${["晴","曇","雨","雪"].map(v=>`<option${v===SUP.weather?" selected":""}>${v}</option>`).join("")}</select></label>
+     <label class="f">バ場状態<select id="supGround">${["良","稍重","重","不良"].map(v=>`<option${v===SUP.ground?" selected":""}>${v}</option>`).join("")}</select></label>
+   </div>
+   <div id="supList"></div>`;
+  seg($("#supStyle"),STYLES,SUP.style,v=>{SUP.style=v;renderSupList();renderSupOut()});
+  $("#supChara").addEventListener("change",e=>{SUP.charaId=e.target.value;$("#supBufInfo").innerHTML=supBufInfoHtml();renderSupList();renderSupOut()});
+  $("#supSync").addEventListener("click",supLoadPlan);
+  $("#supTrack").addEventListener("change",e=>{const c=D.courses.find(x=>x.track===e.target.value&&x.sections.length);if(c){SUP.courseId=c.id;renderSup()}});
+  $("#supCourse").addEventListener("change",e=>{SUP.courseId=e.target.value;renderSupList();renderSupOut()});
+  [["#supSeason","season"],["#supWeather","weather"],["#supGround","ground"]].forEach(([sel,k])=>$(sel).addEventListener("change",e=>{SUP[k]=e.target.value;renderSupList();renderSupOut()}));
+  renderSupList();renderSupOut()}
+function renderSupList(){const box=$("#supList");if(!box||!D)return;const ctx=supCtx(),hit=supCharaHit(),owned=hit?supOwnedGroups(hit.ch):new Set();
+  const cats=supPassives(ctx),total=cats.reduce((n,[,l])=>n+l.length,0);
+  box.innerHTML=`<p class="lbl" style="margin-top:14px">発動するパッシブ（${esc(ctx.c.track)} ${esc(ctx.c.surface)}${ctx.c.dist}m・${esc(SUP.style)}・${esc(SUP.season)}・${esc(SUP.weather)}・${esc(SUP.ground)}） ${total}件</p>
+  <p class="hint ex">チェックしたスキルが「狙う因子」になります。○・◎・金スキルは同じ白因子として扱うため、系統ごとに1つ選べば十分です。マイナスのスキルは、発動してしまうものとして表示だけします。</p>
+  ${cats.length?cats.map(([cat,list])=>`<p class="sup-cat">${esc(cat)}</p><div class="pdb-list">${list.map(s=>{const neg=(s.value||0)<0,own=owned.has(gOf(s));
+    return neg?`<span class="sup-neg">${esc(s.name)}<span class="sup-badge neg">マイナス</span></span>`
+    :`<label><input type="checkbox" data-sup-t="${esc(s.id)}"${SUP.targets.has(s.id)?" checked":""}> ${esc(s.name)}${own?'<span class="sup-badge">所持</span>':""}</label>`}).join("")}</div>`).join(""):'<p class="hint">この条件で発動するパッシブはありません。</p>'}`;
+  box.querySelectorAll("[data-sup-t]").forEach(cb=>cb.addEventListener("change",()=>{if(cb.checked)SUP.targets.add(cb.dataset.supT);else SUP.targets.delete(cb.dataset.supT);renderSupOut()}))}
+function supSendAdv(){const targets=[...SUP.targets].map(id=>SK[id]).filter(Boolean);
+  if(!targets.length){toast("先に狙うパッシブを選んでください");return}
+  if(!lastPlan){toast("高度検索ビルダーはプランが必要です。先に育成でプランを作成してください");return}
+  const gids=[...new Set(targets.map(s=>s.groupId).filter(Boolean))];
+  PDBA.blocks=[{outer:0,inner:0,rows:gids.map(g=>({gid:g,count:1,type:0,filter:""}))}];
+  planView="search";LS.set("umaplan2.planView","search");setStep("plan");toast("高度検索ビルダーに狙うパッシブを入れました")}
+function renderSupOut(){const out=$("#supOut");if(!out||!D)return;
+  const targets=[...SUP.targets].map(id=>SK[id]).filter(Boolean);
+  if(!targets.length){out.innerHTML=`<div class="card"><div class="card-b"><p class="hint">狙うパッシブにチェックを入れると、本育成・因子周回のサポカ編成案と、レンタル検索を用意します。</p></div></div>`;return}
+  const hit=supCharaHit(),owned=hit?supOwnedGroups(hit.ch):new Set();
+  const ownT=targets.filter(s=>owned.has(gOf(s))),rest=targets.filter(s=>!owned.has(gOf(s)));
+  const main=supDeckPick(rest,{excludeNames:hit?new Set([hit.ch.name]):null});
+  const f0=farmDeck({top:targets.map(s=>({s})),high:[],norm:[]});
+  const farm=f0?{picked:f0.picked,others:f0.others,hit:f0.tc.top.hit,all:f0.tc.top.all,name:f0.name,unteachable:supUnteachable(targets)}:null;
+  out.innerHTML=`
+   ${hit&&ownT.length?`<div class="card"><div class="card-b"><p class="hint">${esc(hit.ch.title)}${esc(hit.ch.name)} が自分で持っているため、本育成では因子で用意しなくてよいもの：${ownT.map(s=>esc(s.name)).join("・")}</p></div></div>`:""}
+   ${supDeckHtml(main,"本育成のサポカ編成案",hit?`${esc(hit.ch.name)} の本育成用です。自分で持っている系統と、本人のサポートカードを除いて、狙うパッシブのヒントを持つカードを、カバーが広くなるように6枚選んでいます。カードの育成性能は考慮していないので、編成の土台として使ってください。`:"バッファー能力を持つウマ娘を選んでいないため、狙うパッシブ全体を対象にしています。ヒントを持つカードを、カバーが広くなるように6枚選んでいます。カードの育成性能は考慮していないので、編成の土台として使ってください。")}
+   ${supDeckHtml(farm,"因子周回のサポカ編成案","因子周回用です。狙うパッシブのヒントを持つカードを、カバーが広くなるように6枚選んでいます（プランの因子周回デッキ案と同じ仕組み）。")}
+   <div class="card"><div class="card-h"><span class="mk"></span><h2>レンタル検索（ウマ娘DB）</h2></div><div class="card-b">
+     ${pureDbBox({top:targets.map(s=>({s})),high:[],norm:[]},[])}
+     <div class="btnrow" style="margin-top:10px"><button class="btn grow" type="button" id="supAdv">高度検索ビルダーに送る（対象${targets.length}件）</button></div>
+     <p class="hint ex">高度検索では、狙うパッシブを1つのブロック（全体・★1）に入れた状態で、育成プランの「検索」タブを開きます。</p>
+   </div></div>`;
+  const adv=$("#supAdv");if(adv)adv.addEventListener("click",supSendAdv)}
 function teamHtml(res){
   const keys=new Map();
   for(const r of res)for(const [g,f] of r.fac)if(!keys.has(g))keys.set(g,f.name);
@@ -2976,7 +3123,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=6d18a0ad06",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=5d18931f0f",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
