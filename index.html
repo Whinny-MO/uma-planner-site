@@ -353,8 +353,8 @@ details.sec{min-width:0}
 details.sec>summary .ribbon{white-space:nowrap;flex:0 0 auto}
 .ssum{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wpill{flex:0 0 auto;background:#d93a3a;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px}
-#sheet[data-view="ikusei"] .sec[data-grp="inshi"],#sheet[data-view="inshi"] .sec[data-grp="ikusei"]{display:none}
-.pvsw{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);border-radius:999px;padding:4px;border:2px solid var(--line)}
+#sheet[data-view="ikusei"] .sec[data-grp="inshi"],#sheet[data-view="ikusei"] .sec[data-grp="search"],#sheet[data-view="inshi"] .sec[data-grp="ikusei"],#sheet[data-view="inshi"] .sec[data-grp="search"],#sheet[data-view="search"] .sec[data-grp="ikusei"],#sheet[data-view="search"] .sec[data-grp="inshi"]{display:none}
+.pvsw{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--sunk);border-radius:999px;padding:4px;border:2px solid var(--line)}
 .pvsw button{border:0;background:transparent;font:inherit;font-weight:800;font-size:14px;color:var(--muted);border-radius:999px;min-height:42px;cursor:pointer;position:relative}
 .pvsw button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .wdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d93a3a;margin-left:6px;vertical-align:middle}
@@ -1843,7 +1843,7 @@ function pureDbAdvHtml(fac){
       </div>`).join("")}
       <div><button class="btn sm" type="button" data-pdba-act="add-row" data-b="${bi}">＋因子を追加</button></div>
     </div>`).join("");
-  return `<details class="pdb pdba"><summary>ウマ娘DB 高度検索ビルダー</summary>
+  return `<div class="pdba">
     <p class="hint ex">代表ウマ娘と因子の条件（ブロック単位で AND / OR）を組み立てて、ウマ娘DBの高度フレンド検索を新しいタブで開きます。</p>
     <div id="pdbaBox">
     <label class="f">代表ウマ娘<select id="pdbaPartner">${partnerOpts}</select></label>
@@ -1864,16 +1864,15 @@ function pureDbAdvHtml(fac){
     <p class="lbl" style="margin-top:10px">条件URLから復元</p>
     <div class="btnrow" style="align-items:end"><label class="f" style="flex:1 1 200px">ウマ娘DBの検索URL（または searchInfo）<input type="text" id="pdbaIn" placeholder="https://uma.pure-db.com/ja-jp/advanced-search?searchInfo=…"></label><button class="btn" type="button" data-pdba-act="restore">復元する</button></div>
     <p class="hint ex">ウマ娘DBの検索にはログインが必要です。</p>
-    </div></details>`;
+    </div></div>`;
 }
 function pdbAdvRender(){
   const box=$("#pdbaBox");if(!box)return;
-  const det=box.closest("details");if(!det)return;
+  const wrap=box.closest(".pdba");if(!wrap)return;
   const inEl=$("#pdbaIn"),inVal=inEl?inEl.value:"";
   const tmp=document.createElement("div");tmp.innerHTML=pureDbAdvHtml();
   const nd=tmp.firstElementChild;
-  if(det.open)nd.open=true;
-  det.replaceWith(nd);
+  wrap.replaceWith(nd);
   if(inVal){const ni=$("#pdbaIn");if(ni)ni.value=inVal}
 }
 function pdbAdvBuild(){
@@ -2659,7 +2658,7 @@ function renderSheet(p){
       <p class="hint ex">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
       <div class="deck farm">${farm.others.map(c=>`<div class="slot"><div class="top"><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span><span class="hint" style="margin-left:auto">${c.g.size}種類</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${[...c.g].sort((a,b)=>farm.w(b)-farm.w(a)).map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     </details>`:""}`:'<p class="hint">因子化したいスキルがないため、デッキ案はありません。</p>';
-  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}${pureDbAdvHtml(m.fac)}`;
+  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
   // ---- やること（問題があるところへ案内する）と、見出しの要約 ----
   const pinMiss=!!(L.pinMissing&&L.pinMissing.length);
   const nMust=d.reps.filter(x=>x.tier==="must").length,nRec=d.reps.filter(x=>x.tier==="rec").length;
@@ -2744,7 +2743,7 @@ function renderSheet(p){
       ${spdNote}
     </div>
     ${todoHtml}
-    <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子${warnIn?'<i class="wdot"></i>':""}</button></div>
+    <div class="pvsw" role="group" aria-label="表示の切り替え"><button type="button" data-pv="ikusei" aria-pressed="true">育成${warnIk?'<i class="wdot"></i>':""}</button><button type="button" data-pv="inshi" aria-pressed="false">因子${warnIn?'<i class="wdot"></i>':""}</button><button type="button" data-pv="search" aria-pressed="false">検索</button></div>
     ${sec("summary","判定サマリー",`<div class="cmap-mini" id="planCourseMap" hidden></div><div class="kpis">
       <div class="kpi"><span class="k">スタミナ（持久力温存）</span><span class="v">${ok?"起きない":"−"+Math.round(m.deficit)}</span>
         ${stGaugeHtml(m.deficit,w.conserveGap,w.maxHP)}
@@ -2766,6 +2765,7 @@ function renderSheet(p){
         <span class="btnrow" style="margin:6px 0"><button type="button" class="btn sm" id="inhRec">おすすめ6件を選ぶ</button><button type="button" class="btn sm" id="inhAny">ほかのウマ娘から選ぶ</button>${st.inherit.length?'<button type="button" class="btn sm" id="inhClear">選択を外す</button>':""}</span>
         ${m.cands.length?`<ul class="ulist ilist">${inhList}</ul>`:"有効な候補なし"}${lgHtml}${icHtml}</span></div>
     </div>`,{grp:"inshi",sum:`継承固有 ${st.inherit.length}/6・青 ${esc(m.blue)}`})}
+    ${sec("dbsearch","ウマ娘DB 高度検索",pureDbAdvHtml(m.fac),{grp:"search"})}
     ${d.guide.length?sec("guide","イベントの選び方",`<p class="hint ex">金スキルが取れるイベントだけを表示しています。スタミナが足りないときは、不足を補える回復スキルの選択肢を最優先でおすすめにします。選択肢をタップすると取得予定を変更できます。初期値はおすすめの選択肢で、ここに出ていないイベントもおすすめの選択肢を取る前提で判定しています。</p><div class="guide">${guideHtml}</div>`,{grp:"ikusei",warn:!ok,sum:`${d.guide.length}イベント`}):""}
     ${sec("skills","スキル判定",`<div style="display:grid;gap:12px">${groups}
       <p class="hint ex">段階は「おすすめのスキル構成」（使えるSP ${L.budget}ptの中で選んだ${tl.n}件）と連動しています。構成に入るスキルが推奨以上で、そのうち積み上げたときの伸びが大きい上位3分の1（${tl.nMust}件）を必須にしています。構成に入らないスキルは「そのほか（参考）」にまとめて折りたたんでいます。SPの予算を増やすと推奨が増えます。同じ系統（○→◎→金）は、入手できる段階のうち期待バ身が最も高いものを1行で表示しています。上の段階を取るには下の段階も必要なため、SPは下位込みの合計です。持久力温存の回避に必要な回復は必須に入れています。このレースで発動しないスキル：${p.dead.length}件（表示を省略）</p>
@@ -2773,7 +2773,7 @@ function renderSheet(p){
     <p class="foot ex">期待バ身＝獲得バ身×発動率（賢さ${st.stats.wit}で約${Math.round(p.rate*100)}%）。1人走行の近似計算です。コース補正ステータス（スピード×${p.courseMod.toFixed(2)}）・掛かり・下り坂加速・賢さの揺らぎは期待値で反映し、位置取り争い・リード確保の体力消費は設定の値で反映しています（ブロックは含みません）。全開スパートは${p.ctx.ft.on?"仮モデルで反映しています":"含みません"}。データ出典：${esc(D.meta.source)}（${esc((D.meta.fetchedAt||"").slice(0,10))}取得）、サポカのイベントの照合にGameTora、開催イベントの条件にgamebiz（Cygames発表の転載）とU-tools、シナリオの上限ステータスに神ゲー攻略。</p>
   </div>`;
   $("#sheet").querySelectorAll("details[data-sec]").forEach(el=>el.addEventListener("toggle",()=>{if(el.classList.contains("sec")){SEC_SESS[el.dataset.sec]=el.open;return}SEC_OPEN[el.dataset.sec]=el.open;LS.set("umaplan2.sec",SEC_OPEN)}));
-  const setView=v=>{planView=v;LS.set("umaplan2.planView",v);$("#sheet").dataset.view=v;$("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pv===v?"true":"false"))};
+  const setView=v=>{if(v!=="ikusei"&&v!=="inshi"&&v!=="search")v="ikusei";planView=v;LS.set("umaplan2.planView",v);$("#sheet").dataset.view=v;$("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pv===v?"true":"false"))};
   $("#sheet").querySelectorAll("[data-pv]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.pv)));
   setView(planView);
   renderPlanCourseMap();
@@ -2966,7 +2966,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=b73fbf27d4",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=3fa065a39c",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
