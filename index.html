@@ -411,6 +411,14 @@ details.sub>.tier{margin-top:6px}
 .pdba-checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px}
 .pdba-checks label{display:inline-flex;align-items:center;gap:4px;font-weight:700}
 .pdba-checks input{width:auto;margin:0}
+.pdba-ms{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff;display:grid;gap:8px}
+.pdba-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pdba-chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-soft);color:var(--green-dd);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:700}
+.pdba-chip button{border:none;background:none;cursor:pointer;color:inherit;font-size:12px;padding:0 4px;line-height:1}
+.pdba-mslist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.pdba-mshead{font-weight:800;font-size:12.5px;color:var(--muted);margin:6px 0 2px}
+.pdba-mslist label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:2px 0;cursor:pointer}
+.pdba-mslist input{width:auto;margin:0;flex:none}
 .covline{background:#f1f9e8;border-radius:10px;padding:6px 10px}
 .facrow .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .guide{display:grid;gap:8px}
@@ -1696,7 +1704,7 @@ document.addEventListener("change",e=>{if(!e.target.matches)return;
 // 因子の groupId の正本は data/puredb-factors.json（青・赤・緑・白の4分類）
 const PDBA_CATS=[["blue","青因子"],["red","赤因子"],["green","緑因子（固有）"],["white","白因子"]];
 let PDBF=null,PDBF_LOADING=false;
-const PDBA={partner:"",blocks:[{outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]}],count:100,win:0,g1:0,exFull:true,exArch:true,exInh:false};
+const PDBA={partner:"",blocks:[{outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]}],count:100,win:0,g1:0,exFull:true,exArch:true,exInh:false,msTarget:null,msFilter:"",msSel:new Set()};
 function ensurePdbF(){
   if(PDBF||PDBF_LOADING)return;
   PDBF_LOADING=true;
@@ -1716,6 +1724,67 @@ function pdbAdvOptions(filter,cur){
   }
   if(cur&&!found)html+=`<option value="${esc(cur)}" selected>（不明な因子 #${esc(cur)}）</option>`;
   return html;
+}
+function pdbAdvLabel(gid){
+  if(!PDBF)return "#"+gid;
+  for(const [key] of PDBA_CATS){const f=(PDBF[key]||[]).find(x=>+x.groupId===+gid);if(f)return f.label}
+  return "（不明な因子 #"+gid+"）";
+}
+// 白因子のうちスキル由来のもの（G1=10001-10037、シナリオ=30001-30035、遺伝子・目覚め・称号=50001-50061 を除く）
+function pdbAdvMsWhites(){
+  if(!PDBF)return[];
+  return (PDBF.white||[]).filter(x=>{const g=+x.groupId;return !(g>=10001&&g<=10037)&&!(g>=30001&&g<=30035)&&!(g>=50001&&g<=50061)});
+}
+function pdbAdvMsListHtml(){
+  if(!PDBF)return `<p class="hint">（因子データを読み込み中）</p>`;
+  const q=(PDBA.msFilter||"").trim();
+  let html="";
+  for(const [label,list] of [["緑因子（固有）",PDBF.green||[]],["白因子（スキル）",pdbAdvMsWhites()]]){
+    const vis=list.filter(x=>!q||x.label.includes(q));
+    if(!vis.length)continue;
+    html+=`<p class="pdba-mshead">${label}</p>`+vis.map(x=>`<label><input type="checkbox" data-pdba-ms="${x.groupId}"${PDBA.msSel.has(+x.groupId)?" checked":""}> ${esc(x.label)}</label>`).join("");
+  }
+  return html||`<p class="hint">（該当する因子がありません）</p>`;
+}
+function pdbAdvMsChipsHtml(){
+  if(!PDBA.msSel.size)return `<span class="hint">未選択</span>`;
+  return [...PDBA.msSel].map(gid=>`<span class="pdba-chip">${esc(pdbAdvLabel(gid))}<button type="button" data-pdba-act="ms-chip-del" data-gid="${gid}" aria-label="削除">✕</button></span>`).join("");
+}
+function pdbAdvMsTargetIdx(){
+  const n=PDBA.blocks.length;let t=PDBA.msTarget;
+  if(t==null||t<0||t>=n)t=n-1;
+  return Math.max(0,t);
+}
+function pdbAdvMsSync(){
+  const ch=$("#pdbaMsChips");if(ch)ch.innerHTML=pdbAdvMsChipsHtml();
+  const btn=$("#pdbaMsAdd");if(btn){btn.textContent=`選択した${PDBA.msSel.size}件をブロックに追加`;btn.disabled=!PDBA.msSel.size}
+}
+function pdbAdvMsHtml(){
+  const ti=pdbAdvMsTargetIdx();
+  const tgtOpts=PDBA.blocks.map((b,bi)=>`<option value="${bi}"${bi===ti?" selected":""}>第${bi+1}ブロック</option>`).join("");
+  return `<div class="pdba-ms">
+    <div class="pdba-seg"><b>スキル因子をまとめて追加</b><span class="hint">緑因子（固有）と白因子（スキル）から複数選べます</span></div>
+    <label class="f">追加先ブロック<select id="pdbaMsTarget">${tgtOpts}</select></label>
+    <div class="pdba-chips" id="pdbaMsChips">${pdbAdvMsChipsHtml()}</div>
+    <input type="text" id="pdbaMsFilter" placeholder="スキル名で絞り込み" value="${esc(PDBA.msFilter||"")}">
+    <div class="pdba-mslist" id="pdbaMsList">${pdbAdvMsListHtml()}</div>
+    <div class="btnrow"><button class="btn grow" type="button" data-pdba-act="ms-add" id="pdbaMsAdd"${PDBA.msSel.size?"":" disabled"}>選択した${PDBA.msSel.size}件をブロックに追加</button></div>
+  </div>`;
+}
+function pdbAdvMsAdd(){
+  const blk=PDBA.blocks[pdbAdvMsTargetIdx()];if(!blk)return;
+  const have=new Set(blk.rows.map(r=>String(r.gid)).filter(Boolean));
+  let added=0,skipped=0;
+  for(const gid of PDBA.msSel){
+    if(have.has(String(gid))){skipped++;continue}
+    blk.rows.push({gid:String(gid),count:1,type:0,filter:""});added++;
+  }
+  PDBA.msSel.clear();
+  pdbAdvRender();
+  if(added&&skipped)toast(`${added}件追加しました（${skipped}件は既にありました）`);
+  else if(added)toast(`${added}件追加しました`);
+  else if(skipped)toast(`選択した${skipped}件はすべて既にありました`);
+  else toast("追加できる因子がありませんでした");
 }
 function pdbAdvSeg(name,b,r,v,opts){
   return `<div class="seg sm">${opts.map(([val,lab])=>`<button type="button" data-pdba-seg="${name}" data-b="${b}"${r!=null?` data-r="${r}"`:""} data-v="${val}" aria-pressed="${String(v)===String(val)?"true":"false"}">${lab}</button>`).join("")}</div>`;
@@ -1742,6 +1811,7 @@ function pureDbAdvHtml(){
     <p class="hint ex">代表ウマ娘と因子の条件（ブロック単位で AND / OR）を組み立てて、ウマ娘DBの高度フレンド検索を新しいタブで開きます。</p>
     <div id="pdbaBox">
     <label class="f">代表ウマ娘<select id="pdbaPartner">${partnerOpts}</select></label>
+    ${pdbAdvMsHtml()}
     ${blocks}
     <div class="btnrow"><button class="btn grow" type="button" data-pdba-act="add-block">＋ブロックを追加</button></div>
     <div class="pdba-opts">
@@ -1831,6 +1901,8 @@ document.addEventListener("click",e=>{
   const a=act.dataset.pdbaAct,b=+act.dataset.b||0;
   if(a==="open"){pdbAdvOpen();return}
   if(a==="restore"){pdbAdvRestore();return}
+  if(a==="ms-add"){pdbAdvMsAdd();return}
+  if(a==="ms-chip-del"){const gid=+act.dataset.gid;PDBA.msSel.delete(gid);const cb=document.querySelector(`input[data-pdba-ms="${gid}"]`);if(cb)cb.checked=false;pdbAdvMsSync();return}
   if(a==="add-row")PDBA.blocks[b].rows.push({gid:"",count:1,type:0,filter:""});
   else if(a==="del-row")PDBA.blocks[b].rows.splice(+act.dataset.r,1);
   else if(a==="add-block")PDBA.blocks.push({outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]});
@@ -1845,6 +1917,8 @@ document.addEventListener("change",e=>{
   else if(t.id==="pdbaExFull")PDBA.exFull=t.checked;
   else if(t.id==="pdbaExArch")PDBA.exArch=t.checked;
   else if(t.id==="pdbaExInh")PDBA.exInh=t.checked;
+  else if(t.id==="pdbaMsTarget")PDBA.msTarget=+t.value;
+  else if(t.dataset&&t.dataset.pdbaMs){const gid=+t.dataset.pdbaMs;if(t.checked)PDBA.msSel.add(gid);else PDBA.msSel.delete(gid);pdbAdvMsSync()}
   else if(t.dataset&&t.dataset.pdbaGid){const [b,r]=t.dataset.pdbaGid.split(":").map(Number);if(PDBA.blocks[b]&&PDBA.blocks[b].rows[r])PDBA.blocks[b].rows[r].gid=t.value}
   else if(t.dataset&&t.dataset.pdbaCount){const [b,r]=t.dataset.pdbaCount.split(":").map(Number);if(PDBA.blocks[b]&&PDBA.blocks[b].rows[r])PDBA.blocks[b].rows[r].count=+t.value}
 });
@@ -1852,6 +1926,7 @@ document.addEventListener("input",e=>{
   const t=e.target;if(!t)return;
   if(t.dataset&&t.dataset.pdbaFilter){const [b,r]=t.dataset.pdbaFilter.split(":").map(Number);const row=PDBA.blocks[b]&&PDBA.blocks[b].rows[r];if(!row)return;row.filter=t.value;
     const sel=t.parentElement.querySelector("select");if(sel)sel.innerHTML=pdbAdvOptions(t.value,row.gid)}
+  else if(t.id==="pdbaMsFilter"){PDBA.msFilter=t.value;const list=$("#pdbaMsList");if(list)list.innerHTML=pdbAdvMsListHtml()}
   else if(t.id==="pdbaWin")PDBA.win=Math.max(0,+t.value||0);
   else if(t.id==="pdbaG1")PDBA.g1=Math.max(0,+t.value||0);
 });
@@ -2855,7 +2930,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=b3aef69012",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=1922428135",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
