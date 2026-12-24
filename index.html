@@ -616,6 +616,10 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
 
   <section class="panel" id="p-plan" hidden>
     <div id="sheet"></div>
+  </section>
+
+  <!-- 保存・共有のカード置き場：ハンバーガーメニューのシートで開くためだけに保持する（画面の流れには出さない） -->
+  <div id="cardVault" hidden>
     <div class="card" id="cardExport"><div class="card-h"><span class="mk"></span><h2>保存</h2></div><div class="card-b">
       <div class="btnrow"><button class="btn primary grow" id="btnPng">画像で保存</button><button class="btn grow" id="btnPdf">PDFで保存</button></div>
       <p class="hint" id="exportMsg">保存できない環境では、ここに画像を表示します。長押しで端末に保存できます。</p>
@@ -636,7 +640,7 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
       <label class="f">共有コードから開く<textarea id="shareIn" rows="3" placeholder="UMAPLAN1:… を貼り付け" style="width:100%;font:inherit;font-size:12px;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--sunk);color:var(--ink)"></textarea></label>
       <div class="btnrow"><button class="btn grow" id="btnShareOpen">このコードのプランを開く</button></div>
     </div></div>
-  </section>
+  </div>
 
   <section class="panel" id="p-farm" hidden>
     <div class="card"><div class="card-h"><span class="mk"></span><h2>因子周回デッキ</h2></div><div class="card-b">
@@ -930,7 +934,7 @@ function openChangelog(){
 }
 
 /* ---------- ハンバーガーメニュー（案1） ---------- */
-// 保存・共有は、プラン画面にある既存カードをそのままシートへ移して開く（閉じたら元の場所へ戻す）。ハンドラや入力欄は既存のものをそのまま使う
+// 保存・共有は、非表示の置き場（#cardVault）に保持したカードをそのままシートへ移して開く（閉じたら置き場へ戻す）。ハンドラや入力欄は既存のものをそのまま使う
 function openCardSheet(title,card){
   if(!card)return;
   const home=card.parentNode,next=card.nextSibling;
@@ -2962,7 +2966,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=b60bb0d448",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=b73fbf27d4",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
