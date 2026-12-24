@@ -2486,7 +2486,8 @@ function supLoadPlan(){SUP.courseId=st.courseId;SUP.style=st.style;SUP.season=st
 function setTeamView(v){SUP.view=v;const cmp=$("#teamCmp"),sup=$("#teamSup");if(cmp)cmp.hidden=v!=="cmp";if(sup)sup.hidden=v!=="sup";
   document.querySelectorAll("[data-tv]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tv===v?"true":"false"));if(v==="sup")renderSup()}
 document.querySelectorAll("[data-tv]").forEach(b=>b.addEventListener("click",()=>setTeamView(b.dataset.tv)));
-// バッファー能力の判定（2026-12-24見直し）：A=チームメンバーへの効果が文面にあるスキル（チーム合計で自分が強くなるアオハル系は「合計」で除外、効果が自分にしか付かないものは対象外）／B=発動条件にスキル発動回数（全体・パッシブ）を含むスキル（ルミネセンス／イグニッション等の能力を引き出すスキル系を含む）
+// バッファー能力の判定（2026-12-24見直し）：A=チームメンバーへの効果が文面にあるスキル（チーム合計で自分が強くなるアオハル系は「合計」で除外、効果が自分にしか付かないものは対象外）／B=発動条件にスキル発動回数（全体・パッシブ）を含むスキル。
+// 一覧に載るのは、A/Bのスキルを固有または進化固有として持つウマ娘だけ（2026-12-24修正）。イグニッション／ルミネセンス等の習得スキルを持っているだけでは対象にしない
 function supFamA(s){const d=s.desc||"";if(!d.includes("チームメンバー")||d.includes("合計"))return false;
   return /チームメンバーが[^。]*?(前に出る|上がる|回復する)/.test(d)
     ||/チームメンバーの[^。]*?(速度|加速力|持久力|スタミナ|根性|パワー|スピード|視野)[^。]*?(上がる|回復する|前に出る|広がる)/.test(d)
@@ -2497,8 +2498,8 @@ const supFamLabel=f=>f==="A"?"チームバフ":"発動回数条件";
 const supIsBufferSkill=s=>supFamA(s)||supFamB(s);
 let SUP_BUF=null;
 function supBuffers(){if(SUP_BUF)return SUP_BUF;const bs=D.skills.filter(supIsBufferSkill),charas=[];
-  for(const ch of D.charas){const ids=new Set([ch.uniqueSkillId,...(ch.ownSkillIds||[]),...(ch.awakeningSkillIds||[])]);
-    for(const u of ch.upgrades||[]){ids.add(u.skillId);if(u.baseId)ids.add(u.baseId)}
+  for(const ch of D.charas){const ids=new Set([ch.uniqueSkillId]);
+    for(const u of ch.upgrades||[])ids.add(u.skillId);
     const hit=bs.filter(s=>ids.has(s.id));if(hit.length)charas.push({ch,skills:hit})}
   charas.sort((a,b)=>a.ch.name.localeCompare(b.ch.name,"ja")||a.ch.title.localeCompare(b.ch.title,"ja"));
   return SUP_BUF={skills:bs,charas}}
@@ -2573,7 +2574,7 @@ function supDeckHtml(deck,title,note,opt={}){if(!deck)return"";
    :`<p class="hint">対象のスキルのヒントを持つカードがありません。</p>`}
   </div></div>`}
 function supBufInfoHtml(){const hit=supCharaHit();
-  if(!hit)return `<p class="hint ex">チームメンバーへの効果（チームバフ）を持つスキル、または発動条件にスキル発動回数を含むスキル（固有・初期/覚醒・進化）を持つウマ娘です。選ぶと、そのウマ娘が自分で持っているパッシブに「所持」の印が付き、本育成のデッキ案では対象から外れます。</p>`;
+  if(!hit)return `<p class="hint ex">チームメンバーへの効果（チームバフ）を持つスキル、または発動条件にスキル発動回数を含むスキルを、固有または進化固有として持つウマ娘です。選ぶと、そのウマ娘が自分で持っているパッシブに「所持」の印が付き、本育成のデッキ案では対象から外れます。</p>`;
   return `<div class="pdb" style="margin-top:8px"><p class="hint" style="margin:0"><b>${esc(hit.ch.title)}${esc(hit.ch.name)}</b> のバッファー能力：</p>${hit.skills.map(s=>`<p class="hint" style="margin:4px 0 0"><b>${esc(s.name)}</b>${supFams(s).map(f=>`<span class="sup-badge ${f==="A"?"tb":"cnt"}">${supFamLabel(f)}</span>`).join("")}：${esc(s.desc||"")}${supBufNote(s)?`（${esc(supBufNote(s))}）`:""}</p>`).join("")}</div>`}
 function renderSup(){if(!D)return;supInit();const body=$("#supBody");if(!body)return;
   const buf=supBuffers(),cur=CO[SUP.courseId]||D.courses[0];
@@ -3196,7 +3197,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=b485fe36e9",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=55096c301d",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
