@@ -401,6 +401,16 @@ details.sub>.tier{margin-top:6px}
 .pdb-list label{display:inline-flex !important;align-items:center;gap:4px;white-space:nowrap;width:auto !important;margin:0;padding:2px 0;font-weight:700}
 .pdb-list input{width:auto !important;margin:0;flex:none}
 .pdb #pdbGo{text-decoration:none;text-align:center}
+.pdba-block{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;display:grid;gap:8px;background:#fff}
+.pdba-seg{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.pdba-seg .seg button{font-size:12.5px;padding:4px 10px}
+.pdba-row{display:grid;grid-template-columns:1fr 64px auto auto;gap:6px;align-items:end}
+.pdba-row .pdba-pick{display:grid;gap:4px;min-width:0}
+.pdba-row .pdba-del{align-self:end}
+.pdba-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px;margin-top:10px}
+.pdba-checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px}
+.pdba-checks label{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.pdba-checks input{width:auto;margin:0}
 .covline{background:#f1f9e8;border-radius:10px;padding:6px 10px}
 .facrow .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .guide{display:grid;gap:8px}
@@ -1680,6 +1690,171 @@ document.addEventListener("change",e=>{if(!e.target.matches)return;
   const box=e.target.closest(".pdb");if(!box)return;
   const g=[...box.querySelectorAll("[data-pdb]:checked")].map(i=>+i.dataset.pdb);const a=box.querySelector("#pdbGo");a.href=pureDbUrl(g);a.textContent=`ウマ娘DBで検索する（${g.length}件）`;
   box.querySelectorAll("[data-pdbc]").forEach(b=>b.href=pureDbUrl(g,b.dataset.pdbc))});
+
+// ===== ウマ娘DB 高度フレンド検索ビルダー =====
+// 高度検索（advanced-search）の searchInfo は、条件JSONを gzip 圧縮して Base64 にしたもの。
+// 因子の groupId の正本は data/puredb-factors.json（青・赤・緑・白の4分類）
+const PDBA_CATS=[["blue","青因子"],["red","赤因子"],["green","緑因子（固有）"],["white","白因子"]];
+let PDBF=null,PDBF_LOADING=false;
+const PDBA={partner:"",blocks:[{outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]}],count:100,win:0,g1:0,exFull:true,exArch:true,exInh:false};
+function ensurePdbF(){
+  if(PDBF||PDBF_LOADING)return;
+  PDBF_LOADING=true;
+  fetch("data/puredb-factors.json?v=ab0cf47ad0",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+    .then(f=>{PDBF=f;PDBF_LOADING=false;pdbAdvRender()})
+    .catch(e=>{console.warn("puredb-factors load failed",e);PDBF_LOADING=false});
+}
+function pdbAdvOptions(filter,cur){
+  if(!PDBF)return `<option value="">（因子データを読み込み中）</option>`;
+  const q=(filter||"").trim();
+  let html=`<option value="">因子を選ぶ</option>`,found=false;
+  for(const [key,label] of PDBA_CATS){
+    const list=(PDBF[key]||[]).filter(x=>!q||x.label.includes(q));
+    if(!list.length)continue;
+    if(list.some(x=>String(x.groupId)===String(cur)))found=true;
+    html+=`<optgroup label="${label}">`+list.map(x=>`<option value="${x.groupId}"${String(x.groupId)===String(cur)?" selected":""}>${esc(x.label)}</option>`).join("")+`</optgroup>`;
+  }
+  if(cur&&!found)html+=`<option value="${esc(cur)}" selected>（不明な因子 #${esc(cur)}）</option>`;
+  return html;
+}
+function pdbAdvSeg(name,b,r,v,opts){
+  return `<div class="seg sm">${opts.map(([val,lab])=>`<button type="button" data-pdba-seg="${name}" data-b="${b}"${r!=null?` data-r="${r}"`:""} data-v="${val}" aria-pressed="${String(v)===String(val)?"true":"false"}">${lab}</button>`).join("")}</div>`;
+}
+function pureDbAdvHtml(){
+  ensurePdbF();
+  const partnerOpts=`<option value="">指定なし</option>`+(D?D.charas.map(c=>`<option value="${esc(c.id)}"${String(c.id)===String(PDBA.partner)?" selected":""}>${esc(c.title)}${esc(c.name)}</option>`).join(""):"");
+  const blocks=PDBA.blocks.map((b,bi)=>`
+    <div class="pdba-block">
+      <div class="pdba-seg"><b>ブロック${bi+1}</b>${bi>0?`<span class="hint">前のブロックとの結合</span>${pdbAdvSeg("outer",bi,null,b.outer,[[0,"AND"],[1,"OR"]])}`:""}<span class="hint">ブロック内</span>${pdbAdvSeg("inner",bi,null,b.inner,[[0,"AND"],[1,"OR"]])}<button class="btn sm" type="button" data-pdba-act="del-block" data-b="${bi}" style="margin-left:auto">ブロックを削除</button></div>
+      ${b.rows.map((r,ri)=>`
+      <div class="pdba-row">
+        <div class="pdba-pick">
+          <input type="text" placeholder="因子名で絞り込み" value="${esc(r.filter||"")}" data-pdba-filter="${bi}:${ri}">
+          <select data-pdba-gid="${bi}:${ri}">${pdbAdvOptions(r.filter,r.gid)}</select>
+        </div>
+        <label class="f">★数<select data-pdba-count="${bi}:${ri}">${[1,2,3].map(n=>`<option value="${n}"${+r.count===n?" selected":""}>★${n}</option>`).join("")}</select></label>
+        <div><p class="lbl">対象</p>${pdbAdvSeg("type",bi,ri,r.type,[[0,"全体"],[1,"代表"],[2,"継承元"]])}</div>
+        <button class="btn sm pdba-del" type="button" data-pdba-act="del-row" data-b="${bi}" data-r="${ri}">✕</button>
+      </div>`).join("")}
+      <div><button class="btn sm" type="button" data-pdba-act="add-row" data-b="${bi}">＋因子を追加</button></div>
+    </div>`).join("");
+  return `<details class="pdb pdba"><summary>ウマ娘DB 高度検索ビルダー</summary>
+    <p class="hint ex">代表ウマ娘と因子の条件（ブロック単位で AND / OR）を組み立てて、ウマ娘DBの高度フレンド検索を新しいタブで開きます。</p>
+    <div id="pdbaBox">
+    <label class="f">代表ウマ娘<select id="pdbaPartner">${partnerOpts}</select></label>
+    ${blocks}
+    <div class="btnrow"><button class="btn grow" type="button" data-pdba-act="add-block">＋ブロックを追加</button></div>
+    <div class="pdba-opts">
+      <label class="f">検索件数<select id="pdbaCount">${[10,30,50,100].map(n=>`<option value="${n}"${+PDBA.count===n?" selected":""}>${n}件</option>`).join("")}</select></label>
+      <label class="f">勝利数（以上）<input type="number" id="pdbaWin" min="0" value="${+PDBA.win||0}"></label>
+      <label class="f">G1勝利数（以上）<input type="number" id="pdbaG1" min="0" value="${+PDBA.g1||0}"></label>
+    </div>
+    <div class="pdba-checks">
+      <label><input type="checkbox" id="pdbaExFull"${PDBA.exFull?" checked":""}> フォロワー枠が埋まっている人を除外</label>
+      <label><input type="checkbox" id="pdbaExArch"${PDBA.exArch?" checked":""}> アーカイブ済みウマ娘を除外</label>
+      <label><input type="checkbox" id="pdbaExInh"${PDBA.exInh?" checked":""}> 継承専用ウマ娘を除外</label>
+    </div>
+    <div class="btnrow"><button class="btn primary grow" type="button" data-pdba-act="open">ウマ娘DBで開く</button></div>
+    <p class="lbl" style="margin-top:10px">条件URLから復元</p>
+    <div class="btnrow" style="align-items:end"><label class="f" style="flex:1 1 200px">ウマ娘DBの検索URL（または searchInfo）<input type="text" id="pdbaIn" placeholder="https://uma.pure-db.com/ja-jp/advanced-search?searchInfo=…"></label><button class="btn" type="button" data-pdba-act="restore">復元する</button></div>
+    <p class="hint ex">ウマ娘DBの検索にはログインが必要です。</p>
+    </div></details>`;
+}
+function pdbAdvRender(){
+  const box=$("#pdbaBox");if(!box)return;
+  const det=box.closest("details");if(!det)return;
+  const inEl=$("#pdbaIn"),inVal=inEl?inEl.value:"";
+  const tmp=document.createElement("div");tmp.innerHTML=pureDbAdvHtml();
+  const nd=tmp.firstElementChild;
+  if(det.open)nd.open=true;
+  det.replaceWith(nd);
+  if(inVal){const ni=$("#pdbaIn");if(ni)ni.value=inVal}
+}
+function pdbAdvBuild(){
+  const blocks=[];
+  for(const b of PDBA.blocks){
+    const factors=b.rows.filter(r=>r.gid).map(r=>({groupId:+r.gid,count:+r.count||1,searchType:+r.type,enabled:true}));
+    if(!factors.length)continue;
+    blocks.push({outerFactorFilterType:blocks.length?+b.outer:0,innerFactorFilterType:+b.inner,orConditionCount:1,factors,advancedSearchConditions:[]});
+  }
+  return{gameServerCode:"japan",userIds:[],partnerCardIds:PDBA.partner?[+PDBA.partner]:[],excludeCardIds:[],excludeCardSearchType:0,factorAdvancedSearchConditions:blocks,whiteFactorCountConditions:[],winCount:Math.max(0,+PDBA.win||0),g1WinCount:Math.max(0,+PDBA.g1||0),searchCount:+PDBA.count||100,excludeFullFollowerUser:!!PDBA.exFull,excludeArchivedChara:!!PDBA.exArch,excludeInheritanceOnlyChara:!!PDBA.exInh};
+}
+async function pdbAdvEncode(obj){
+  const bytes=new TextEncoder().encode(JSON.stringify(obj));
+  const buf=await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const u8=new Uint8Array(buf);let bin="";
+  for(let i=0;i<u8.length;i+=32768)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+32768));
+  return btoa(bin);
+}
+async function pdbAdvDecode(text){
+  let s=String(text||"").trim();
+  const m=s.match(/[?&]searchInfo=([^&#]+)/);if(m)s=m[1];
+  s=s.replace(/-/g,"+").replace(/_/g,"/");
+  try{s=decodeURIComponent(s)}catch(e){}
+  while(s.length%4)s+="=";
+  const bin=atob(s);const u8=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+  const buf=await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+async function pdbAdvOpen(){
+  if(typeof CompressionStream==="undefined"){toast("このブラウザでは圧縮に未対応のため開けません");return}
+  try{
+    const info=await pdbAdvEncode(pdbAdvBuild());
+    window.open("https://uma.pure-db.com/ja-jp/advanced-search?searchInfo="+encodeURIComponent(info),"_blank");
+  }catch(e){console.error(e);toast("URLの作成に失敗しました")}
+}
+async function pdbAdvRestore(){
+  const inp=$("#pdbaIn");if(!inp||!inp.value.trim()){toast("URLを貼り付けてください");return}
+  if(typeof DecompressionStream==="undefined"){toast("このブラウザでは復元に未対応です");return}
+  try{
+    const q=await pdbAdvDecode(inp.value);
+    PDBA.partner=Array.isArray(q.partnerCardIds)&&q.partnerCardIds.length?String(q.partnerCardIds[0]):"";
+    const blocks=Array.isArray(q.factorAdvancedSearchConditions)?q.factorAdvancedSearchConditions:[];
+    PDBA.blocks=blocks.map((b,bi)=>({outer:bi?+b.outerFactorFilterType||0:0,inner:+b.innerFactorFilterType||0,
+      rows:(Array.isArray(b.factors)?b.factors:[]).map(f=>({gid:String(f.groupId),count:+f.count||1,type:+f.searchType||0,filter:""}))}));
+    if(!PDBA.blocks.length)PDBA.blocks=[{outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]}];
+    PDBA.blocks.forEach(b=>{if(!b.rows.length)b.rows.push({gid:"",count:1,type:0,filter:""})});
+    PDBA.count=+q.searchCount||100;PDBA.win=+q.winCount||0;PDBA.g1=+q.g1WinCount||0;
+    PDBA.exFull=q.excludeFullFollowerUser!==false;PDBA.exArch=q.excludeArchivedChara!==false;PDBA.exInh=!!q.excludeInheritanceOnlyChara;
+    pdbAdvRender();toast("条件を復元しました");
+  }catch(e){console.error(e);toast("復元できませんでした（URLを確認してください）")}
+}
+document.addEventListener("click",e=>{
+  const sg=e.target.closest("[data-pdba-seg]");
+  if(sg){const b=+sg.dataset.b,v=+sg.dataset.v;
+    if(sg.dataset.pdbaSeg==="outer")PDBA.blocks[b].outer=v;
+    else if(sg.dataset.pdbaSeg==="inner")PDBA.blocks[b].inner=v;
+    else if(sg.dataset.pdbaSeg==="type")PDBA.blocks[b].rows[+sg.dataset.r].type=v;
+    pdbAdvRender();return}
+  const act=e.target.closest("[data-pdba-act]");if(!act)return;
+  const a=act.dataset.pdbaAct,b=+act.dataset.b||0;
+  if(a==="open"){pdbAdvOpen();return}
+  if(a==="restore"){pdbAdvRestore();return}
+  if(a==="add-row")PDBA.blocks[b].rows.push({gid:"",count:1,type:0,filter:""});
+  else if(a==="del-row")PDBA.blocks[b].rows.splice(+act.dataset.r,1);
+  else if(a==="add-block")PDBA.blocks.push({outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]});
+  else if(a==="del-block"){PDBA.blocks.splice(b,1);if(!PDBA.blocks.length)PDBA.blocks.push({outer:0,inner:0,rows:[{gid:"",count:1,type:0,filter:""}]})}
+  else return;
+  pdbAdvRender();
+});
+document.addEventListener("change",e=>{
+  const t=e.target;if(!t||!t.dataset&&!t.id)return;
+  if(t.id==="pdbaPartner")PDBA.partner=t.value;
+  else if(t.id==="pdbaCount")PDBA.count=+t.value;
+  else if(t.id==="pdbaExFull")PDBA.exFull=t.checked;
+  else if(t.id==="pdbaExArch")PDBA.exArch=t.checked;
+  else if(t.id==="pdbaExInh")PDBA.exInh=t.checked;
+  else if(t.dataset&&t.dataset.pdbaGid){const [b,r]=t.dataset.pdbaGid.split(":").map(Number);if(PDBA.blocks[b]&&PDBA.blocks[b].rows[r])PDBA.blocks[b].rows[r].gid=t.value}
+  else if(t.dataset&&t.dataset.pdbaCount){const [b,r]=t.dataset.pdbaCount.split(":").map(Number);if(PDBA.blocks[b]&&PDBA.blocks[b].rows[r])PDBA.blocks[b].rows[r].count=+t.value}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;if(!t)return;
+  if(t.dataset&&t.dataset.pdbaFilter){const [b,r]=t.dataset.pdbaFilter.split(":").map(Number);const row=PDBA.blocks[b]&&PDBA.blocks[b].rows[r];if(!row)return;row.filter=t.value;
+    const sel=t.parentElement.querySelector("select");if(sel)sel.innerHTML=pdbAdvOptions(t.value,row.gid)}
+  else if(t.id==="pdbaWin")PDBA.win=Math.max(0,+t.value||0);
+  else if(t.id==="pdbaG1")PDBA.g1=Math.max(0,+t.value||0);
+});
 // 因子周回デッキの枠i（フレンド枠を含む1〜6枚目）に入れるおすすめ：ほかの枠ですでに拾えるヒントを除いて、因子化したいスキルのヒントを多く足せるカード（最大10枚）
 function farmRec(i){
   if(!lastM||!lastM.fac)return null;
@@ -2373,7 +2548,7 @@ function renderSheet(p){
       <p class="hint ex">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
       <div class="deck farm">${farm.others.map(c=>`<div class="slot"><div class="top"><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span><span class="hint" style="margin-left:auto">${c.g.size}種類</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${[...c.g].sort((a,b)=>farm.w(b)-farm.w(a)).map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     </details>`:""}`:'<p class="hint">因子化したいスキルがないため、デッキ案はありません。</p>';
-  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
+  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}${pureDbAdvHtml()}`;
   // ---- やること（問題があるところへ案内する）と、見出しの要約 ----
   const pinMiss=!!(L.pinMissing&&L.pinMissing.length);
   const nMust=d.reps.filter(x=>x.tier==="must").length,nRec=d.reps.filter(x=>x.tier==="rec").length;
@@ -2680,7 +2855,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=fbdb6fa9ec",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=668a731ee1",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);

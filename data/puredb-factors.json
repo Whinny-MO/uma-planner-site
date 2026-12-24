@@ -1,0 +1,3582 @@
+{
+ "blue": [
+  {
+   "label": "スピード",
+   "groupId": 1
+  },
+  {
+   "label": "スタミナ",
+   "groupId": 2
+  },
+  {
+   "label": "パワー",
+   "groupId": 3
+  },
+  {
+   "label": "根性",
+   "groupId": 4
+  },
+  {
+   "label": "賢さ",
+   "groupId": 5
+  }
+ ],
+ "red": [
+  {
+   "label": "芝",
+   "groupId": 11
+  },
+  {
+   "label": "ダート",
+   "groupId": 12
+  },
+  {
+   "label": "短距離",
+   "groupId": 31
+  },
+  {
+   "label": "マイル",
+   "groupId": 32
+  },
+  {
+   "label": "中距離",
+   "groupId": 33
+  },
+  {
+   "label": "長距離",
+   "groupId": 34
+  },
+  {
+   "label": "逃げ",
+   "groupId": 21
+  },
+  {
+   "label": "先行",
+   "groupId": 22
+  },
+  {
+   "label": "差し",
+   "groupId": 23
+  },
+  {
+   "label": "追込",
+   "groupId": 24
+  }
+ ],
+ "green": [
+  {
+   "label": "夜空結ぶribbon",
+   "groupId": 111102
+  },
+  {
+   "label": "届くは天使のオベーション",
+   "groupId": 112102
+  },
+  {
+   "label": "灰雪の冠",
+   "groupId": 107501
+  },
+  {
+   "label": "今ぞ刈りどき祝祭の季",
+   "groupId": 102903
+  },
+  {
+   "label": "究竟の弓勢",
+   "groupId": 100903
+  },
+  {
+   "label": "かくて宿りし血は目覚め",
+   "groupId": 110802
+  },
+  {
+   "label": "Cascading Might",
+   "groupId": 101703
+  },
+  {
+   "label": "Shadow Ancestress",
+   "groupId": 101803
+  },
+  {
+   "label": "エパヌイスマンの大号令",
+   "groupId": 114401
+  },
+  {
+   "label": "烈々と咲く",
+   "groupId": 114901
+  },
+  {
+   "label": "最恐！いたずら計画なのだ♪",
+   "groupId": 104302
+  },
+  {
+   "label": "剛心鉄壁ガーディアン",
+   "groupId": 112702
+  },
+  {
+   "label": "光れ！弾けろ！超新星爆発！",
+   "groupId": 114101
+  },
+  {
+   "label": "渚のヴィーナスタイム♡",
+   "groupId": 111302
+  },
+  {
+   "label": "海風にまったり身を任せ",
+   "groupId": 102003
+  },
+  {
+   "label": "夕凪のリトリート・メモリー",
+   "groupId": 107403
+  },
+  {
+   "label": "冠絶タクティクス",
+   "groupId": 114501
+  },
+  {
+   "label": "麗走一直！ラーメン道",
+   "groupId": 102203
+  },
+  {
+   "label": "一杯全力、お届けします！",
+   "groupId": 107703
+  },
+  {
+   "label": "いずれあなたに咲くフローラ",
+   "groupId": 113401
+  },
+  {
+   "label": "迷える時も、幽かなる時も",
+   "groupId": 102503
+  },
+  {
+   "label": "不凋なるCattleya",
+   "groupId": 111602
+  },
+  {
+   "label": "無垢の祈り・ホーリーライト",
+   "groupId": 113601
+  },
+  {
+   "label": "With All My Heart",
+   "groupId": 111201
+  },
+  {
+   "label": "Gloire à toi!",
+   "groupId": 100503
+  },
+  {
+   "label": "黄昏の血盟",
+   "groupId": 109402
+  },
+  {
+   "label": "悠遠のファーノース",
+   "groupId": 111801
+  },
+  {
+   "label": "咲う花形",
+   "groupId": 113001
+  },
+  {
+   "label": "桜吹雪くスプリントバースト",
+   "groupId": 104103
+  },
+  {
+   "label": "煌めき華やぐアローライン",
+   "groupId": 108202
+  },
+  {
+   "label": "Ring-a-Link",
+   "groupId": 114301
+  },
+  {
+   "label": "Watch Us Flourish",
+   "groupId": 113202
+  },
+  {
+   "label": "Peerless Heroine",
+   "groupId": 112901
+  },
+  {
+   "label": "アピール宣言！",
+   "groupId": 110301
+  },
+  {
+   "label": "Have S'more Love!",
+   "groupId": 101003
+  },
+  {
+   "label": "ケ・ピアチェーヴォレ！",
+   "groupId": 110202
+  },
+  {
+   "label": "想像×創造＝∞",
+   "groupId": 113701
+  },
+  {
+   "label": "暁霞を拓き、朝を掴む",
+   "groupId": 112402
+  },
+  {
+   "label": "千歳、廻りて",
+   "groupId": 106302
+  },
+  {
+   "label": "春光・Bon appétit",
+   "groupId": 107602
+  },
+  {
+   "label": "黄金を訪ねて",
+   "groupId": 113501
+  },
+  {
+   "label": "灰の光跡：シンデレラグレイ",
+   "groupId": 100603
+  },
+  {
+   "label": "運否、聖夜の星に賭ける",
+   "groupId": 104902
+  },
+  {
+   "label": "夢寐に見る銀世界",
+   "groupId": 111902
+  },
+  {
+   "label": "To Our Vista",
+   "groupId": 111401
+  },
+  {
+   "label": "湯守の和心",
+   "groupId": 110002
+  },
+  {
+   "label": "地熱解放オーヴァードライブ",
+   "groupId": 108002
+  },
+  {
+   "label": "照らすのはわたしの焔",
+   "groupId": 109201
+  },
+  {
+   "label": "ヤバ技☆ジャグルビート",
+   "groupId": 104803
+  },
+  {
+   "label": "シュガーパレード・始動！",
+   "groupId": 102802
+  },
+  {
+   "label": "喝采☆ワンダードール！",
+   "groupId": 105502
+  },
+  {
+   "label": "念い、信ずればこそ",
+   "groupId": 109501
+  },
+  {
+   "label": "Punkish Bite",
+   "groupId": 108101
+  },
+  {
+   "label": "きせき・おもい・かなで",
+   "groupId": 109302
+  },
+  {
+   "label": "小さな奇跡、フォーユー♪",
+   "groupId": 110602
+  },
+  {
+   "label": "スカーレットリリィの高揚",
+   "groupId": 109701
+  },
+  {
+   "label": "ジュ・テーム☆バカンス！",
+   "groupId": 109102
+  },
+  {
+   "label": "夏雷カスケード！",
+   "groupId": 108802
+  },
+  {
+   "label": "Tidebreaker",
+   "groupId": 108902
+  },
+  {
+   "label": "ホップステップ・ゲッチュ♡",
+   "groupId": 111301
+  },
+  {
+   "label": "ずっとずっと輝いて",
+   "groupId": 110902
+  },
+  {
+   "label": "全力全開！サイクロン",
+   "groupId": 103103
+  },
+  {
+   "label": "Silent Sunset Gold",
+   "groupId": 104003
+  },
+  {
+   "label": "Weaving History",
+   "groupId": 113301
+  },
+  {
+   "label": "解けぬ結い目",
+   "groupId": 108602
+  },
+  {
+   "label": "時かけるせせらぎ",
+   "groupId": 111002
+  },
+  {
+   "label": "Circulating Love♡",
+   "groupId": 113201
+  },
+  {
+   "label": "Queen's Rebirth",
+   "groupId": 109001
+  },
+  {
+   "label": "Forward March!",
+   "groupId": 104603
+  },
+  {
+   "label": "五獣挙りて彩光奏づ",
+   "groupId": 109802
+  },
+  {
+   "label": "対象捕捉！正義遂行！",
+   "groupId": 112701
+  },
+  {
+   "label": "駆るは光、狩るは星々",
+   "groupId": 107002
+  },
+  {
+   "label": "深淵のテルプシコラー",
+   "groupId": 108402
+  },
+  {
+   "label": "Romantic Horizon",
+   "groupId": 110702
+  },
+  {
+   "label": "知宵欺敵、百戦不殆",
+   "groupId": 109601
+  },
+  {
+   "label": "¡Qué alegría!",
+   "groupId": 113101
+  },
+  {
+   "label": "我が覇道、阻むものなし",
+   "groupId": 111501
+  },
+  {
+   "label": "心、強し！",
+   "groupId": 107301
+  },
+  {
+   "label": "Breezy Treat",
+   "groupId": 107802
+  },
+  {
+   "label": "ふわもこアワー",
+   "groupId": 108702
+  },
+  {
+   "label": "『船橋最強！』",
+   "groupId": 107901
+  },
+  {
+   "label": "霊験灼然チョベリグ神託",
+   "groupId": 100403
+  },
+  {
+   "label": "爛然闊歩",
+   "groupId": 105702
+  },
+  {
+   "label": "決意一筆",
+   "groupId": 110402
+  },
+  {
+   "label": "演舞・撫子大薙刀",
+   "groupId": 101103
+  },
+  {
+   "label": "鋭気のアレグロ",
+   "groupId": 111701
+  },
+  {
+   "label": "Crystal Mist",
+   "groupId": 103302
+  },
+  {
+   "label": "Joy to the World",
+   "groupId": 107702
+  },
+  {
+   "label": "辿る血脈、芽吹く未来",
+   "groupId": 111101
+  },
+  {
+   "label": "Overdrive Speed",
+   "groupId": 105003
+  },
+  {
+   "label": "勝利ヘ至ル累積",
+   "groupId": 102303
+  },
+  {
+   "label": "ふくらむ夢、先駆の途",
+   "groupId": 112401
+  },
+  {
+   "label": "HOP STEP♪LOCK ON!",
+   "groupId": 102403
+  },
+  {
+   "label": "Oh!bento-magic☆",
+   "groupId": 104202
+  },
+  {
+   "label": "Lame de vent",
+   "groupId": 112101
+  },
+  {
+   "label": "Guiding Sea",
+   "groupId": 111001
+  },
+  {
+   "label": "未知との遭遇、即ち物語",
+   "groupId": 104702
+  },
+  {
+   "label": "Encounter with U",
+   "groupId": 110502
+  },
+  {
+   "label": "烈華の洗礼",
+   "groupId": 111601
+  },
+  {
+   "label": "潮風のGeschenk",
+   "groupId": 103703
+  },
+  {
+   "label": "とびだせ☆ポッピングシェル",
+   "groupId": 109902
+  },
+  {
+   "label": "無二無三なる一条の路",
+   "groupId": 112001
+  },
+  {
+   "label": "あおぞらクッキング♪",
+   "groupId": 103003
+  },
+  {
+   "label": "『それでは、よき旅を』",
+   "groupId": 111901
+  },
+  {
+   "label": "Faith in the Feral",
+   "groupId": 109401
+  },
+  {
+   "label": "とっておきmaterialize",
+   "groupId": 104402
+  },
+  {
+   "label": "理想へのwinding road",
+   "groupId": 106103
+  },
+  {
+   "label": "Shining Runway",
+   "groupId": 108201
+  },
+  {
+   "label": "超光速微粒子の可能性",
+   "groupId": 103203
+  },
+  {
+   "label": "忍法・ほほえみ心結の印",
+   "groupId": 104503
+  },
+  {
+   "label": "剛勇果断、烈火之刀",
+   "groupId": 107202
+  },
+  {
+   "label": "ヴィヴァーチェ・ヴォラーレ",
+   "groupId": 110201
+  },
+  {
+   "label": "GO! Full-send",
+   "groupId": 103503
+  },
+  {
+   "label": "ノッてけ、マッシュアップ！",
+   "groupId": 106502
+  },
+  {
+   "label": "蒼炎",
+   "groupId": 108502
+  },
+  {
+   "label": "繋ぐ・繋がる×夢・未来",
+   "groupId": 110901
+  },
+  {
+   "label": "Info: Acquired",
+   "groupId": 108001
+  },
+  {
+   "label": "打ち、鍛えて",
+   "groupId": 106301
+  },
+  {
+   "label": "羅刹、赤翼にて天上へ至らん",
+   "groupId": 110801
+  },
+  {
+   "label": "ペガサスフルパワー！",
+   "groupId": 105401
+  },
+  {
+   "label": "心からのおもてにゃし",
+   "groupId": 102502
+  },
+  {
+   "label": "いっぱいおあげんしぇ！",
+   "groupId": 102902
+  },
+  {
+   "label": "デラックス☆ファウンテン",
+   "groupId": 109101
+  },
+  {
+   "label": "もちっと・ハレハレ",
+   "groupId": 106003
+  },
+  {
+   "label": "ミンナノアタシへ！",
+   "groupId": 106803
+  },
+  {
+   "label": "Celeste Oath",
+   "groupId": 108901
+  },
+  {
+   "label": "Reversal Illusion",
+   "groupId": 108801
+  },
+  {
+   "label": "jingle all the way",
+   "groupId": 106402
+  },
+  {
+   "label": "Illuminate you",
+   "groupId": 107402
+  },
+  {
+   "label": "Billions of stars",
+   "groupId": 110701
+  },
+  {
+   "label": "歌舞歓楽や、ああをかし",
+   "groupId": 100303
+  },
+  {
+   "label": "快なる剛力",
+   "groupId": 103902
+  },
+  {
+   "label": "愛と熔けよただ熔けよ",
+   "groupId": 108601
+  },
+  {
+   "label": "...found you.",
+   "groupId": 103602
+  },
+  {
+   "label": "Immortal Work",
+   "groupId": 108302
+  },
+  {
+   "label": "幸せの青い光",
+   "groupId": 109301
+  },
+  {
+   "label": "ポンテ・デ・ディアマン",
+   "groupId": 106703
+  },
+  {
+   "label": "Vive la GOLD",
+   "groupId": 100703
+  },
+  {
+   "label": "Road to Glory",
+   "groupId": 107701
+  },
+  {
+   "label": "水平線のその先へ",
+   "groupId": 100202
+  },
+  {
+   "label": "夏空ハレーション",
+   "groupId": 103202
+  },
+  {
+   "label": "セイリオス",
+   "groupId": 107001
+  },
+  {
+   "label": "暁の御旗『葛城栄主』！",
+   "groupId": 110401
+  },
+  {
+   "label": "GALmem.ふぉーえば♪",
+   "groupId": 104802
+  },
+  {
+   "label": "奥義・常夏バーニング！！",
+   "groupId": 105302
+  },
+  {
+   "label": "万彩☆マーベラス★世界",
+   "groupId": 105501
+  },
+  {
+   "label": "大盛り！ファーストバイト！",
+   "groupId": 101202
+  },
+  {
+   "label": "Flowering Dreams",
+   "groupId": 105102
+  },
+  {
+   "label": "霹靂のアウフヘーベン",
+   "groupId": 108401
+  },
+  {
+   "label": "Bang☆ミラクるわせ！",
+   "groupId": 110601
+  },
+  {
+   "label": "CHERRY☆スクランブル",
+   "groupId": 104102
+  },
+  {
+   "label": "ごろりん！？パワードライブ",
+   "groupId": 106202
+  },
+  {
+   "label": "アド・アストラ",
+   "groupId": 110501
+  },
+  {
+   "label": "花開き、世界",
+   "groupId": 107601
+  },
+  {
+   "label": "咲け咲け！私！",
+   "groupId": 106902
+  },
+  {
+   "label": "Danser le présent",
+   "groupId": 107102
+  },
+  {
+   "label": "Mission: Triumph",
+   "groupId": 108301
+  },
+  {
+   "label": "至上であれ",
+   "groupId": 108501
+  },
+  {
+   "label": "叙情、旅路の果てに",
+   "groupId": 105701
+  },
+  {
+   "label": "エンジン点火！",
+   "groupId": 106601
+  },
+  {
+   "label": "Ding Dong Boo",
+   "groupId": 104301
+  },
+  {
+   "label": "あなたに捧げるフリーポア",
+   "groupId": 102702
+  },
+  {
+   "label": "フレッシュ☆パーラー",
+   "groupId": 103102
+  },
+  {
+   "label": "アゲてアゲてぷちょへんざ！",
+   "groupId": 106501
+  },
+  {
+   "label": "かがやけ☆とまこまい",
+   "groupId": 109901
+  },
+  {
+   "label": "玄雲散らす、黄金甲矢",
+   "groupId": 106702
+  },
+  {
+   "label": "あっぱれ大盤振る舞い！",
+   "groupId": 106802
+  },
+  {
+   "label": "灰色の臨界点",
+   "groupId": 101602
+  },
+  {
+   "label": "掲げよ、己が魂の剣を！",
+   "groupId": 104701
+  },
+  {
+   "label": "Into High Gear!",
+   "groupId": 100802
+  },
+  {
+   "label": "Queen's Lumination",
+   "groupId": 100902
+  },
+  {
+   "label": "Never Say Never",
+   "groupId": 110001
+  },
+  {
+   "label": "剣ヶ峰より、狂気に嗤え",
+   "groupId": 104901
+  },
+  {
+   "label": "火神鳴",
+   "groupId": 102102
+  },
+  {
+   "label": "灯穂",
+   "groupId": 103402
+  },
+  {
+   "label": "風光る",
+   "groupId": 107801
+  },
+  {
+   "label": "Silent letter",
+   "groupId": 108701
+  },
+  {
+   "label": "萌到讓我活過來了！",
+   "groupId": 101902
+  },
+  {
+   "label": "Spooky-Scary-Happy",
+   "groupId": 105802
+  },
+  {
+   "label": "『I'm possible』",
+   "groupId": 104201
+  },
+  {
+   "label": "ゆきあかり、おいかけて",
+   "groupId": 102901
+  },
+  {
+   "label": "夢の先へ、届け！",
+   "groupId": 103502
+  },
+  {
+   "label": "Hephaistos",
+   "groupId": 105002
+  },
+  {
+   "label": "α-star*",
+   "groupId": 104602
+  },
+  {
+   "label": "理運開かりて翔る",
+   "groupId": 109801
+  },
+  {
+   "label": "熱血！！風紀アタック",
+   "groupId": 105301
+  },
+  {
+   "label": "Adventure of 564",
+   "groupId": 100702
+  },
+  {
+   "label": "きらめくは海、まばゆきは君",
+   "groupId": 101303
+  },
+  {
+   "label": "威風堂々、夢錦！",
+   "groupId": 100103
+  },
+  {
+   "label": "trigger:BEAT",
+   "groupId": 103601
+  },
+  {
+   "label": "Joyful Voyage!",
+   "groupId": 101002
+  },
+  {
+   "label": "ときめきが呼ぶほうへ",
+   "groupId": 105902
+  },
+  {
+   "label": "いただき☆ストレリチア！",
+   "groupId": 104401
+  },
+  {
+   "label": "快走かな、快走かな！",
+   "groupId": 103401
+  },
+  {
+   "label": "Best day ever",
+   "groupId": 102202
+  },
+  {
+   "label": "One True Color",
+   "groupId": 103802
+  },
+  {
+   "label": "ぶっちぎりロード",
+   "groupId": 106401
+  },
+  {
+   "label": "チャージ完了！全速前進！",
+   "groupId": 103101
+  },
+  {
+   "label": "Go☆Go☆for it!",
+   "groupId": 106002
+  },
+  {
+   "label": "轟！トレセン応援団！！",
+   "groupId": 106102
+  },
+  {
+   "label": "烈火繚乱、無敵之舞",
+   "groupId": 107201
+  },
+  {
+   "label": "つぼみ、ほころぶ時",
+   "groupId": 105101
+  },
+  {
+   "label": "Ravissant",
+   "groupId": 100502
+  },
+  {
+   "label": "Do Ya Breakin!",
+   "groupId": 102002
+  },
+  {
+   "label": "麗しき花信風",
+   "groupId": 107401
+  },
+  {
+   "label": "晦冥を照らせ永遠の耀き",
+   "groupId": 106701
+  },
+  {
+   "label": "レディー、どんっ！",
+   "groupId": 106201
+  },
+  {
+   "label": "勝ち鬨ワッショイ！",
+   "groupId": 106801
+  },
+  {
+   "label": "ディオスクロイの流星",
+   "groupId": 103301
+  },
+  {
+   "label": "一期の夢、刹那の飛翔",
+   "groupId": 107101
+  },
+  {
+   "label": "オペレーション・Cacao",
+   "groupId": 102602
+  },
+  {
+   "label": "Guten Appetit♪",
+   "groupId": 103702
+  },
+  {
+   "label": "憧れは桜を越える！",
+   "groupId": 106901
+  },
+  {
+   "label": "恵福バルカローレ",
+   "groupId": 101502
+  },
+  {
+   "label": "113転び114起き",
+   "groupId": 105202
+  },
+  {
+   "label": "白い稲妻、見せたるで！",
+   "groupId": 102101
+  },
+  {
+   "label": "Fairy tale",
+   "groupId": 102201
+  },
+  {
+   "label": "聖夜のミラクルラン！",
+   "groupId": 100602
+  },
+  {
+   "label": "Presents from X",
+   "groupId": 102302
+  },
+  {
+   "label": "彼方、その先へ…",
+   "groupId": 105901
+  },
+  {
+   "label": "YEAH☆VIVID TIME!",
+   "groupId": 104801
+  },
+  {
+   "label": "翳り退く、さざめきの矢",
+   "groupId": 101702
+  },
+  {
+   "label": "GET DOWN",
+   "groupId": 104002
+  },
+  {
+   "label": "アナタヲ・オイカケテ",
+   "groupId": 102501
+  },
+  {
+   "label": "姫たるもの、勝利をこの手に",
+   "groupId": 103901
+  },
+  {
+   "label": "Drain for rose",
+   "groupId": 103002
+  },
+  {
+   "label": "ぐるぐるマミートリック♡",
+   "groupId": 104502
+  },
+  {
+   "label": "尊み☆ﾗｽﾄｽﾊﾟ—(ﾟ∀ﾟ)—ﾄ!",
+   "groupId": 101901
+  },
+  {
+   "label": "I'M☆FULL☆SPEED!!",
+   "groupId": 102801
+  },
+  {
+   "label": "禾スナハチ登ル",
+   "groupId": 105602
+  },
+  {
+   "label": "Schwarzes Schwert",
+   "groupId": 103701
+  },
+  {
+   "label": "I Never Goof Up!",
+   "groupId": 105801
+  },
+  {
+   "label": "わやかわ♪マリンダイヴ",
+   "groupId": 100102
+  },
+  {
+   "label": "グッときて♪Chu",
+   "groupId": 100402
+  },
+  {
+   "label": "KEEP IT REAL.",
+   "groupId": 104001
+  },
+  {
+   "label": "煌星のヴォードヴィル",
+   "groupId": 100501
+  },
+  {
+   "label": "ゲインヒール・スペリアー",
+   "groupId": 101102
+  },
+  {
+   "label": "コンドル猛撃波",
+   "groupId": 101402
+  },
+  {
+   "label": "タイマン！デッドヒート！",
+   "groupId": 101201
+  },
+  {
+   "label": "アングリング×スキーミング",
+   "groupId": 102001
+  },
+  {
+   "label": "薫風、永遠なる瞬間を",
+   "groupId": 101802
+  },
+  {
+   "label": "フラワリー☆マニューバ",
+   "groupId": 102402
+  },
+  {
+   "label": "Shadow Break",
+   "groupId": 101601
+  },
+  {
+   "label": "キラキラ☆STARDOM",
+   "groupId": 104601
+  },
+  {
+   "label": "Nemesis",
+   "groupId": 105001
+  },
+  {
+   "label": "#LookatCurren",
+   "groupId": 103801
+  },
+  {
+   "label": "絶対は、ボクだ",
+   "groupId": 100302
+  },
+  {
+   "label": "最強の名を懸けて",
+   "groupId": 101302
+  },
+  {
+   "label": "∴win Q.E.D.",
+   "groupId": 102301
+  },
+  {
+   "label": "G00 1st.F∞;",
+   "groupId": 102601
+  },
+  {
+   "label": "ヴィットーリアに捧ぐ舞踏",
+   "groupId": 101501
+  },
+  {
+   "label": "シューティングスター",
+   "groupId": 100101
+  },
+  {
+   "label": "先頭の景色は譲らない…！",
+   "groupId": 100201
+  },
+  {
+   "label": "究極テイオーステップ",
+   "groupId": 100301
+  },
+  {
+   "label": "紅焔ギア/LP1211-M",
+   "groupId": 100401
+  },
+  {
+   "label": "勝利の鼓動",
+   "groupId": 100601
+  },
+  {
+   "label": "波乱注意砲！",
+   "groupId": 100701
+  },
+  {
+   "label": "アクセルX",
+   "groupId": 100801
+  },
+  {
+   "label": "レッドエース",
+   "groupId": 100901
+  },
+  {
+   "label": "ヴィクトリーショット！",
+   "groupId": 101001
+  },
+  {
+   "label": "精神一到",
+   "groupId": 101101
+  },
+  {
+   "label": "貴顕の使命を果たすべく",
+   "groupId": 101301
+  },
+  {
+   "label": "熱血☆アミーゴ",
+   "groupId": 101401
+  },
+  {
+   "label": "汝、皇帝の神威を見よ",
+   "groupId": 101701
+  },
+  {
+   "label": "エンプレス・プライド",
+   "groupId": 101801
+  },
+  {
+   "label": "勝利のキッス☆",
+   "groupId": 102401
+  },
+  {
+   "label": "燃えろ筋肉！",
+   "groupId": 102701
+  },
+  {
+   "label": "ブルーローズチェイサー",
+   "groupId": 103001
+  },
+  {
+   "label": "introduction：My body",
+   "groupId": 103201
+  },
+  {
+   "label": "全力Vサインッ！",
+   "groupId": 103501
+  },
+  {
+   "label": "学級委員長+速さ＝バクシン",
+   "groupId": 104101
+  },
+  {
+   "label": "クリアハート",
+   "groupId": 104501
+  },
+  {
+   "label": "ワクワクよーいドン",
+   "groupId": 105201
+  },
+  {
+   "label": "来てください来てください！",
+   "groupId": 105601
+  },
+  {
+   "label": "アタシもたまには、ね？",
+   "groupId": 106001
+  },
+  {
+   "label": "Call me KING",
+   "groupId": 106101
+  },
+  {
+   "label": "ヴィクトリーショット！",
+   "groupId": 101001
+  }
+ ],
+ "white": [
+  {
+   "label": "右回り○",
+   "groupId": 20001
+  },
+  {
+   "label": "左回り○",
+   "groupId": 20002
+  },
+  {
+   "label": "東京レース場○",
+   "groupId": 20003
+  },
+  {
+   "label": "中山レース場○",
+   "groupId": 20004
+  },
+  {
+   "label": "阪神レース場○",
+   "groupId": 20005
+  },
+  {
+   "label": "京都レース場○",
+   "groupId": 20006
+  },
+  {
+   "label": "中京レース場○",
+   "groupId": 20007
+  },
+  {
+   "label": "札幌レース場○",
+   "groupId": 20008
+  },
+  {
+   "label": "函館レース場○",
+   "groupId": 20009
+  },
+  {
+   "label": "福島レース場○",
+   "groupId": 20010
+  },
+  {
+   "label": "新潟レース場○",
+   "groupId": 20011
+  },
+  {
+   "label": "小倉レース場○",
+   "groupId": 20012
+  },
+  {
+   "label": "根幹距離○",
+   "groupId": 20013
+  },
+  {
+   "label": "非根幹距離○",
+   "groupId": 20014
+  },
+  {
+   "label": "良バ場○",
+   "groupId": 20015
+  },
+  {
+   "label": "道悪○",
+   "groupId": 20016
+  },
+  {
+   "label": "春ウマ娘○",
+   "groupId": 20017
+  },
+  {
+   "label": "夏ウマ娘○",
+   "groupId": 20018
+  },
+  {
+   "label": "秋ウマ娘○",
+   "groupId": 20019
+  },
+  {
+   "label": "冬ウマ娘○",
+   "groupId": 20020
+  },
+  {
+   "label": "晴れの日○",
+   "groupId": 20021
+  },
+  {
+   "label": "曇りの日○",
+   "groupId": 20022
+  },
+  {
+   "label": "雨の日○",
+   "groupId": 20023
+  },
+  {
+   "label": "雪の日○",
+   "groupId": 20024
+  },
+  {
+   "label": "内枠得意○",
+   "groupId": 20025
+  },
+  {
+   "label": "外枠得意○",
+   "groupId": 20026
+  },
+  {
+   "label": "おひとり様○",
+   "groupId": 20027
+  },
+  {
+   "label": "対抗意識○",
+   "groupId": 20028
+  },
+  {
+   "label": "徹底マーク○",
+   "groupId": 20029
+  },
+  {
+   "label": "伏兵○",
+   "groupId": 20030
+  },
+  {
+   "label": "コーナー巧者○",
+   "groupId": 20033
+  },
+  {
+   "label": "コーナー加速○",
+   "groupId": 20034
+  },
+  {
+   "label": "コーナー回復○",
+   "groupId": 20035
+  },
+  {
+   "label": "直線巧者",
+   "groupId": 20036
+  },
+  {
+   "label": "直線加速",
+   "groupId": 20037
+  },
+  {
+   "label": "直線回復",
+   "groupId": 20038
+  },
+  {
+   "label": "集中力",
+   "groupId": 20043
+  },
+  {
+   "label": "隠れ蓑",
+   "groupId": 20044
+  },
+  {
+   "label": "ポジションセンス",
+   "groupId": 20045
+  },
+  {
+   "label": "ペースアップ",
+   "groupId": 20046
+  },
+  {
+   "label": "ペースキープ",
+   "groupId": 20047
+  },
+  {
+   "label": "ウマ込み冷静",
+   "groupId": 20048
+  },
+  {
+   "label": "垂れウマ回避",
+   "groupId": 20049
+  },
+  {
+   "label": "臨機応変",
+   "groupId": 20050
+  },
+  {
+   "label": "末脚",
+   "groupId": 20051
+  },
+  {
+   "label": "先駆け",
+   "groupId": 20053
+  },
+  {
+   "label": "急ぎ足",
+   "groupId": 20054
+  },
+  {
+   "label": "押し切り準備",
+   "groupId": 20055
+  },
+  {
+   "label": "スタミナキープ",
+   "groupId": 20056
+  },
+  {
+   "label": "好位追走",
+   "groupId": 20057
+  },
+  {
+   "label": "抜け出し準備",
+   "groupId": 20058
+  },
+  {
+   "label": "位置取り押し上げ",
+   "groupId": 20059
+  },
+  {
+   "label": "差し切り体勢",
+   "groupId": 20060
+  },
+  {
+   "label": "外差し準備",
+   "groupId": 20061
+  },
+  {
+   "label": "後方待機",
+   "groupId": 20062
+  },
+  {
+   "label": "仕掛け抜群",
+   "groupId": 20063
+  },
+  {
+   "label": "直線一気",
+   "groupId": 20064
+  },
+  {
+   "label": "スプリントギア",
+   "groupId": 20065
+  },
+  {
+   "label": "様子見",
+   "groupId": 20066
+  },
+  {
+   "label": "詰め寄り",
+   "groupId": 20067
+  },
+  {
+   "label": "積極策",
+   "groupId": 20068
+  },
+  {
+   "label": "展開窺い",
+   "groupId": 20069
+  },
+  {
+   "label": "上昇気流",
+   "groupId": 20070
+  },
+  {
+   "label": "前途洋々",
+   "groupId": 20071
+  },
+  {
+   "label": "テンポアップ",
+   "groupId": 20072
+  },
+  {
+   "label": "食い下がり",
+   "groupId": 20073
+  },
+  {
+   "label": "深呼吸",
+   "groupId": 20074
+  },
+  {
+   "label": "内弁慶",
+   "groupId": 20075
+  },
+  {
+   "label": "別腹タンク",
+   "groupId": 20076
+  },
+  {
+   "label": "トリック（前）",
+   "groupId": 20077
+  },
+  {
+   "label": "トリック（後）",
+   "groupId": 20078
+  },
+  {
+   "label": "逃げ駆け引き",
+   "groupId": 20079
+  },
+  {
+   "label": "先行駆け引き",
+   "groupId": 20080
+  },
+  {
+   "label": "差し駆け引き",
+   "groupId": 20081
+  },
+  {
+   "label": "追込駆け引き",
+   "groupId": 20082
+  },
+  {
+   "label": "逃げけん制",
+   "groupId": 20083
+  },
+  {
+   "label": "逃げ焦り",
+   "groupId": 20084
+  },
+  {
+   "label": "逃げためらい",
+   "groupId": 20085
+  },
+  {
+   "label": "先行けん制",
+   "groupId": 20086
+  },
+  {
+   "label": "先行焦り",
+   "groupId": 20087
+  },
+  {
+   "label": "先行ためらい",
+   "groupId": 20088
+  },
+  {
+   "label": "差しけん制",
+   "groupId": 20089
+  },
+  {
+   "label": "差し焦り",
+   "groupId": 20090
+  },
+  {
+   "label": "差しためらい",
+   "groupId": 20091
+  },
+  {
+   "label": "追込けん制",
+   "groupId": 20092
+  },
+  {
+   "label": "追込焦り",
+   "groupId": 20093
+  },
+  {
+   "label": "追込ためらい",
+   "groupId": 20094
+  },
+  {
+   "label": "大井レース場○",
+   "groupId": 20095
+  },
+  {
+   "label": "短距離直線○",
+   "groupId": 20096
+  },
+  {
+   "label": "短距離コーナー○",
+   "groupId": 20097
+  },
+  {
+   "label": "大きなリード",
+   "groupId": 20098
+  },
+  {
+   "label": "善後策",
+   "groupId": 20099
+  },
+  {
+   "label": "仕掛け準備",
+   "groupId": 20100
+  },
+  {
+   "label": "後方釘付",
+   "groupId": 20101
+  },
+  {
+   "label": "抜け駆け禁止",
+   "groupId": 20102
+  },
+  {
+   "label": "マイル直線○",
+   "groupId": 20103
+  },
+  {
+   "label": "マイルコーナー○",
+   "groupId": 20104
+  },
+  {
+   "label": "ギアシフト",
+   "groupId": 20105
+  },
+  {
+   "label": "アクセラレーション",
+   "groupId": 20106
+  },
+  {
+   "label": "負けん気",
+   "groupId": 20107
+  },
+  {
+   "label": "スピードイーター",
+   "groupId": 20108
+  },
+  {
+   "label": "布石",
+   "groupId": 20109
+  },
+  {
+   "label": "中距離直線○",
+   "groupId": 20110
+  },
+  {
+   "label": "中距離コーナー○",
+   "groupId": 20111
+  },
+  {
+   "label": "ホークアイ",
+   "groupId": 20112
+  },
+  {
+   "label": "イナズマステップ",
+   "groupId": 20113
+  },
+  {
+   "label": "軽やかステップ",
+   "groupId": 20114
+  },
+  {
+   "label": "束縛",
+   "groupId": 20115
+  },
+  {
+   "label": "ささやき",
+   "groupId": 20116
+  },
+  {
+   "label": "長距離直線○",
+   "groupId": 20117
+  },
+  {
+   "label": "長距離コーナー○",
+   "groupId": 20118
+  },
+  {
+   "label": "リードキープ",
+   "groupId": 20119
+  },
+  {
+   "label": "パス上手",
+   "groupId": 20120
+  },
+  {
+   "label": "追い上げ",
+   "groupId": 20121
+  },
+  {
+   "label": "スタミナイーター",
+   "groupId": 20122
+  },
+  {
+   "label": "目くらまし",
+   "groupId": 20123
+  },
+  {
+   "label": "逃げ直線○",
+   "groupId": 20124
+  },
+  {
+   "label": "逃げコーナー○",
+   "groupId": 20125
+  },
+  {
+   "label": "危険回避",
+   "groupId": 20126
+  },
+  {
+   "label": "先頭プライド",
+   "groupId": 20127
+  },
+  {
+   "label": "勢い任せ",
+   "groupId": 20128
+  },
+  {
+   "label": "二の矢",
+   "groupId": 20129
+  },
+  {
+   "label": "リスタート",
+   "groupId": 20130
+  },
+  {
+   "label": "先行直線○",
+   "groupId": 20131
+  },
+  {
+   "label": "先行コーナー○",
+   "groupId": 20132
+  },
+  {
+   "label": "巧みなステップ",
+   "groupId": 20133
+  },
+  {
+   "label": "直滑降",
+   "groupId": 20134
+  },
+  {
+   "label": "栄養補給",
+   "groupId": 20135
+  },
+  {
+   "label": "まき直し",
+   "groupId": 20136
+  },
+  {
+   "label": "かく乱",
+   "groupId": 20137
+  },
+  {
+   "label": "差し直線○",
+   "groupId": 20138
+  },
+  {
+   "label": "差しコーナー○",
+   "groupId": 20139
+  },
+  {
+   "label": "がんばり屋",
+   "groupId": 20140
+  },
+  {
+   "label": "十万バリキ",
+   "groupId": 20141
+  },
+  {
+   "label": "小休憩",
+   "groupId": 20142
+  },
+  {
+   "label": "読解力",
+   "groupId": 20143
+  },
+  {
+   "label": "鋭い眼光",
+   "groupId": 20144
+  },
+  {
+   "label": "追込直線○",
+   "groupId": 20145
+  },
+  {
+   "label": "追込コーナー○",
+   "groupId": 20146
+  },
+  {
+   "label": "お見通し",
+   "groupId": 20147
+  },
+  {
+   "label": "下校の楽しみ",
+   "groupId": 20148
+  },
+  {
+   "label": "冷静",
+   "groupId": 20149
+  },
+  {
+   "label": "策士",
+   "groupId": 20150
+  },
+  {
+   "label": "まなざし",
+   "groupId": 20151
+  },
+  {
+   "label": "逃げのコツ○",
+   "groupId": 20152
+  },
+  {
+   "label": "先行のコツ○",
+   "groupId": 20153
+  },
+  {
+   "label": "差しのコツ○",
+   "groupId": 20154
+  },
+  {
+   "label": "追込のコツ○",
+   "groupId": 20155
+  },
+  {
+   "label": "ラッキーセブン",
+   "groupId": 20156
+  },
+  {
+   "label": "スリーセブン",
+   "groupId": 20157
+  },
+  {
+   "label": "登山家",
+   "groupId": 20158
+  },
+  {
+   "label": "ウマ好み",
+   "groupId": 20159
+  },
+  {
+   "label": "地固め",
+   "groupId": 20160
+  },
+  {
+   "label": "尻尾上がり",
+   "groupId": 20161
+  },
+  {
+   "label": "ふり絞り",
+   "groupId": 20162
+  },
+  {
+   "label": "シンパシー",
+   "groupId": 20163
+  },
+  {
+   "label": "一匹狼",
+   "groupId": 20164
+  },
+  {
+   "label": "スリップストリーム",
+   "groupId": 20165
+  },
+  {
+   "label": "遊びはおしまいっ！",
+   "groupId": 20166
+  },
+  {
+   "label": "レコメンド",
+   "groupId": 20167
+  },
+  {
+   "label": "前列狙い",
+   "groupId": 20168
+  },
+  {
+   "label": "静かな呼吸",
+   "groupId": 20169
+  },
+  {
+   "label": "ありったけ",
+   "groupId": 20170
+  },
+  {
+   "label": "真っ向勝負",
+   "groupId": 20190
+  },
+  {
+   "label": "砂塵慣れ",
+   "groupId": 20200
+  },
+  {
+   "label": "影打",
+   "groupId": 20201
+  },
+  {
+   "label": "早仕掛け",
+   "groupId": 20202
+  },
+  {
+   "label": "あやしげな作戦",
+   "groupId": 20203
+  },
+  {
+   "label": "軽い足取り",
+   "groupId": 20204
+  },
+  {
+   "label": "マイペース",
+   "groupId": 20207
+  },
+  {
+   "label": "ワンチャンス",
+   "groupId": 20208
+  },
+  {
+   "label": "闘争心",
+   "groupId": 20209
+  },
+  {
+   "label": "前のめり",
+   "groupId": 20210
+  },
+  {
+   "label": "気合十分",
+   "groupId": 20211
+  },
+  {
+   "label": "恐れぬ心",
+   "groupId": 20212
+  },
+  {
+   "label": "気迫を込めて",
+   "groupId": 20213
+  },
+  {
+   "label": "フルスロットル",
+   "groupId": 20215
+  },
+  {
+   "label": "自制心",
+   "groupId": 20216
+  },
+  {
+   "label": "下り坂巧者",
+   "groupId": 20217
+  },
+  {
+   "label": "抜かりなし",
+   "groupId": 20219
+  },
+  {
+   "label": "川崎レース場○",
+   "groupId": 20220
+  },
+  {
+   "label": "船橋レース場○",
+   "groupId": 20221
+  },
+  {
+   "label": "盛岡レース場○",
+   "groupId": 20222
+  },
+  {
+   "label": "ナイター○",
+   "groupId": 20223
+  },
+  {
+   "label": "小回り○",
+   "groupId": 20224
+  },
+  {
+   "label": "交流重賞○",
+   "groupId": 20225
+  },
+  {
+   "label": "明るい兆し",
+   "groupId": 20226
+  },
+  {
+   "label": "盛り返し",
+   "groupId": 20227
+  },
+  {
+   "label": "まっしぐら",
+   "groupId": 20228
+  },
+  {
+   "label": "冴える思考",
+   "groupId": 20229
+  },
+  {
+   "label": "砂浴び○",
+   "groupId": 20230
+  },
+  {
+   "label": "意気込み十分",
+   "groupId": 20231
+  },
+  {
+   "label": "急浮上",
+   "groupId": 20232
+  },
+  {
+   "label": "踏み込み上手",
+   "groupId": 20233
+  },
+  {
+   "label": "泥遊び○",
+   "groupId": 20234
+  },
+  {
+   "label": "土煙",
+   "groupId": 20235
+  },
+  {
+   "label": "圧迫感",
+   "groupId": 20236
+  },
+  {
+   "label": "攻めの姿勢",
+   "groupId": 20237
+  },
+  {
+   "label": "打開策",
+   "groupId": 20238
+  },
+  {
+   "label": "しゃかりき",
+   "groupId": 20239
+  },
+  {
+   "label": "一足飛び",
+   "groupId": 20240
+  },
+  {
+   "label": "向上心",
+   "groupId": 20241
+  },
+  {
+   "label": "がむしゃら",
+   "groupId": 20242
+  },
+  {
+   "label": "確かな足取り",
+   "groupId": 20243
+  },
+  {
+   "label": "やまっけ",
+   "groupId": 20244
+  },
+  {
+   "label": "キレる脚",
+   "groupId": 20245
+  },
+  {
+   "label": "粘り腰",
+   "groupId": 20246
+  },
+  {
+   "label": "食らいつき",
+   "groupId": 20247
+  },
+  {
+   "label": "本領発揮",
+   "groupId": 20248
+  },
+  {
+   "label": "切れ味",
+   "groupId": 20249
+  },
+  {
+   "label": "向こう見ず",
+   "groupId": 20250
+  },
+  {
+   "label": "型破り",
+   "groupId": 20252
+  },
+  {
+   "label": "しとやかな足取り",
+   "groupId": 20253
+  },
+  {
+   "label": "プレッシャー",
+   "groupId": 20254
+  },
+  {
+   "label": "快速",
+   "groupId": 20255
+  },
+  {
+   "label": "ロックオン",
+   "groupId": 20256
+  },
+  {
+   "label": "脇目も振らず",
+   "groupId": 20258
+  },
+  {
+   "label": "大急ぎ",
+   "groupId": 20259
+  },
+  {
+   "label": "イグニッション",
+   "groupId": 20260
+  },
+  {
+   "label": "溢れる情熱",
+   "groupId": 20261
+  },
+  {
+   "label": "進出開始",
+   "groupId": 20262
+  },
+  {
+   "label": "一歩から",
+   "groupId": 20264
+  },
+  {
+   "label": "自信家",
+   "groupId": 20265
+  },
+  {
+   "label": "込み上げる熱",
+   "groupId": 20266
+  },
+  {
+   "label": "心弾んで",
+   "groupId": 20267
+  },
+  {
+   "label": "バイブス上昇",
+   "groupId": 20268
+  },
+  {
+   "label": "一番乗り",
+   "groupId": 20269
+  },
+  {
+   "label": "探求心",
+   "groupId": 20270
+  },
+  {
+   "label": "会心の一歩",
+   "groupId": 20271
+  },
+  {
+   "label": "折れない心",
+   "groupId": 20272
+  },
+  {
+   "label": "ロンシャンレース場○",
+   "groupId": 20273
+  },
+  {
+   "label": "品行方正",
+   "groupId": 20274
+  },
+  {
+   "label": "ひたむき前進",
+   "groupId": 20275
+  },
+  {
+   "label": "勝利に向かって",
+   "groupId": 20276
+  },
+  {
+   "label": "狙いを定めて",
+   "groupId": 20277
+  },
+  {
+   "label": "中盤巧者",
+   "groupId": 20279
+  },
+  {
+   "label": "序盤巧者",
+   "groupId": 20280
+  },
+  {
+   "label": "大詰め",
+   "groupId": 20281
+  },
+  {
+   "label": "迷いなし",
+   "groupId": 20282
+  },
+  {
+   "label": "二段構え",
+   "groupId": 20283
+  },
+  {
+   "label": "砂払い",
+   "groupId": 20284
+  },
+  {
+   "label": "ごぼう抜き",
+   "groupId": 20285
+  },
+  {
+   "label": "急発進",
+   "groupId": 20286
+  },
+  {
+   "label": "渾身の足取り",
+   "groupId": 20287
+  },
+  {
+   "label": "たぎる血潮",
+   "groupId": 20288
+  },
+  {
+   "label": "不動の心",
+   "groupId": 20289
+  },
+  {
+   "label": "推力十分",
+   "groupId": 20290
+  },
+  {
+   "label": "切り崩し",
+   "groupId": 20291
+  },
+  {
+   "label": "惜しみなし",
+   "groupId": 20292
+  },
+  {
+   "label": "影踏み",
+   "groupId": 20293
+  },
+  {
+   "label": "鬼気迫って",
+   "groupId": 20294
+  },
+  {
+   "label": "パイオニア",
+   "groupId": 20295
+  },
+  {
+   "label": "滾る想い",
+   "groupId": 20296
+  },
+  {
+   "label": "好機を捉えて",
+   "groupId": 20297
+  },
+  {
+   "label": "飛躍の予感",
+   "groupId": 20298
+  },
+  {
+   "label": "直線コース○",
+   "groupId": 20299
+  },
+  {
+   "label": "手練手管",
+   "groupId": 20300
+  },
+  {
+   "label": "瞬発力",
+   "groupId": 20301
+  },
+  {
+   "label": "風切り",
+   "groupId": 20302
+  },
+  {
+   "label": "素直な一歩",
+   "groupId": 20303
+  },
+  {
+   "label": "胸の高鳴り",
+   "groupId": 20304
+  },
+  {
+   "label": "揺るがぬ信念",
+   "groupId": 20305
+  },
+  {
+   "label": "無二",
+   "groupId": 20306
+  },
+  {
+   "label": "無三",
+   "groupId": 20307
+  },
+  {
+   "label": "力の限り",
+   "groupId": 20308
+  },
+  {
+   "label": "ダート直線○",
+   "groupId": 20309
+  },
+  {
+   "label": "ダートコーナー○",
+   "groupId": 20310
+  },
+  {
+   "label": "正面突破",
+   "groupId": 20311
+  },
+  {
+   "label": "さらなる高みへ",
+   "groupId": 20312
+  },
+  {
+   "label": "決定打",
+   "groupId": 20313
+  },
+  {
+   "label": "克己心",
+   "groupId": 20314
+  },
+  {
+   "label": "むきだしの情熱",
+   "groupId": 20315
+  },
+  {
+   "label": "後先恐れず",
+   "groupId": 20316
+  },
+  {
+   "label": "切り替え上手",
+   "groupId": 20317
+  },
+  {
+   "label": "裏腹なキモチ",
+   "groupId": 20318
+  },
+  {
+   "label": "目にも留まらず",
+   "groupId": 20320
+  },
+  {
+   "label": "気の向くままに",
+   "groupId": 20321
+  },
+  {
+   "label": "アグレッシブ",
+   "groupId": 20322
+  },
+  {
+   "label": "逸る足取り",
+   "groupId": 20323
+  },
+  {
+   "label": "端緒",
+   "groupId": 20324
+  },
+  {
+   "label": "急襲",
+   "groupId": 20325
+  },
+  {
+   "label": "覚悟を決めて",
+   "groupId": 20326
+  },
+  {
+   "label": "切り込み隊長",
+   "groupId": 20327
+  },
+  {
+   "label": "熱狂的",
+   "groupId": 20330
+  },
+  {
+   "label": "光差す方へ",
+   "groupId": 20331
+  },
+  {
+   "label": "駆け降り",
+   "groupId": 20332
+  },
+  {
+   "label": "下準備",
+   "groupId": 20333
+  },
+  {
+   "label": "這い寄る足音",
+   "groupId": 20334
+  },
+  {
+   "label": "ハイピッチ",
+   "groupId": 20335
+  },
+  {
+   "label": "一歩ずつ前へ",
+   "groupId": 20336
+  },
+  {
+   "label": "切り返し",
+   "groupId": 20337
+  },
+  {
+   "label": "逃げ切り体勢",
+   "groupId": 20338
+  },
+  {
+   "label": "破天荒",
+   "groupId": 20339
+  },
+  {
+   "label": "追い風に乗って",
+   "groupId": 20340
+  },
+  {
+   "label": "地道に重ねて",
+   "groupId": 20341
+  },
+  {
+   "label": "己を信じて",
+   "groupId": 20342
+  },
+  {
+   "label": "躍動",
+   "groupId": 20343
+  },
+  {
+   "label": "憧れを越えて",
+   "groupId": 20344
+  },
+  {
+   "label": "ターニングポイント",
+   "groupId": 20345
+  },
+  {
+   "label": "抜きん出る一歩",
+   "groupId": 20346
+  },
+  {
+   "label": "みなぎる闘志",
+   "groupId": 20347
+  },
+  {
+   "label": "譲れぬ一歩",
+   "groupId": 20348
+  },
+  {
+   "label": "火花散らして",
+   "groupId": 20349
+  },
+  {
+   "label": "比類なき",
+   "groupId": 20350
+  },
+  {
+   "label": "覇気十分",
+   "groupId": 20351
+  },
+  {
+   "label": "垣間見た光",
+   "groupId": 20352
+  },
+  {
+   "label": "登竜門",
+   "groupId": 20353
+  },
+  {
+   "label": "足任せ",
+   "groupId": 20354
+  },
+  {
+   "label": "ステップアップ",
+   "groupId": 20355
+  },
+  {
+   "label": "奮闘",
+   "groupId": 20356
+  },
+  {
+   "label": "足がかり",
+   "groupId": 20357
+  },
+  {
+   "label": "捕捉",
+   "groupId": 20358
+  },
+  {
+   "label": "押し通る！",
+   "groupId": 20359
+  },
+  {
+   "label": "砂蹴り",
+   "groupId": 20360
+  },
+  {
+   "label": "精進",
+   "groupId": 20361
+  },
+  {
+   "label": "真っ直ぐな走り",
+   "groupId": 20362
+  },
+  {
+   "label": "夢への挑戦",
+   "groupId": 20363
+  },
+  {
+   "label": "光明",
+   "groupId": 20364
+  },
+  {
+   "label": "活路を拓く！",
+   "groupId": 20365
+  },
+  {
+   "label": "健脚",
+   "groupId": 20366
+  },
+  {
+   "label": "静かな熱",
+   "groupId": 20367
+  },
+  {
+   "label": "不断の鍛錬",
+   "groupId": 20368
+  },
+  {
+   "label": "思い切り",
+   "groupId": 20370
+  },
+  {
+   "label": "勇気の一歩",
+   "groupId": 20371
+  },
+  {
+   "label": "張り切り",
+   "groupId": 20373
+  },
+  {
+   "label": "間隙を突いて",
+   "groupId": 20374
+  },
+  {
+   "label": "影を追って",
+   "groupId": 20375
+  },
+  {
+   "label": "追駆",
+   "groupId": 20376
+  },
+  {
+   "label": "臆せぬ心",
+   "groupId": 20377
+  },
+  {
+   "label": "衝動",
+   "groupId": 20378
+  },
+  {
+   "label": "好戦的",
+   "groupId": 20379
+  },
+  {
+   "label": "想い焦がれて",
+   "groupId": 20380
+  },
+  {
+   "label": "精神力",
+   "groupId": 20381
+  },
+  {
+   "label": "内なる獣",
+   "groupId": 20382
+  },
+  {
+   "label": "頂を目指して",
+   "groupId": 20383
+  },
+  {
+   "label": "優等生",
+   "groupId": 20384
+  },
+  {
+   "label": "心惹かれて",
+   "groupId": 20385
+  },
+  {
+   "label": "気ままな足取り",
+   "groupId": 20386
+  },
+  {
+   "label": "弾ける足取り",
+   "groupId": 20387
+  },
+  {
+   "label": "待ったなし",
+   "groupId": 20388
+  },
+  {
+   "label": "ヒートアップ",
+   "groupId": 20389
+  },
+  {
+   "label": "急降下",
+   "groupId": 20390
+  },
+  {
+   "label": "誇りを抱いて",
+   "groupId": 20391
+  },
+  {
+   "label": "プレリュード",
+   "groupId": 20392
+  },
+  {
+   "label": "練達の一歩",
+   "groupId": 20393
+  },
+  {
+   "label": "シビれる走り",
+   "groupId": 20394
+  },
+  {
+   "label": "天才肌",
+   "groupId": 20395
+  },
+  {
+   "label": "気丈な姿勢",
+   "groupId": 20396
+  },
+  {
+   "label": "なりふり構わず",
+   "groupId": 20397
+  },
+  {
+   "label": "バイタリティ",
+   "groupId": 20398
+  },
+  {
+   "label": "目覚めの時",
+   "groupId": 20399
+  },
+  {
+   "label": "意地っ張り",
+   "groupId": 20400
+  },
+  {
+   "label": "力業",
+   "groupId": 20401
+  },
+  {
+   "label": "ここ一番",
+   "groupId": 20402
+  },
+  {
+   "label": "労を惜しまず",
+   "groupId": 20403
+  },
+  {
+   "label": "華麗な足取り",
+   "groupId": 20404
+  },
+  {
+   "label": "灯を胸に",
+   "groupId": 20405
+  },
+  {
+   "label": "凛然と",
+   "groupId": 20406
+  },
+  {
+   "label": "気持ちを乗せて",
+   "groupId": 20407
+  },
+  {
+   "label": "余勢を駆って",
+   "groupId": 20408
+  },
+  {
+   "label": "逃げるが勝ち！",
+   "groupId": 20409
+  },
+  {
+   "label": "轟く足音",
+   "groupId": 20410
+  },
+  {
+   "label": "淀みなし",
+   "groupId": 20411
+  },
+  {
+   "label": "勝負を懸けて",
+   "groupId": 20412
+  },
+  {
+   "label": "大志を抱いて",
+   "groupId": 20413
+  },
+  {
+   "label": "あふれる活力",
+   "groupId": 20414
+  },
+  {
+   "label": "前進あるのみ",
+   "groupId": 20415
+  },
+  {
+   "label": "押しの一手",
+   "groupId": 20416
+  },
+  {
+   "label": "溌剌",
+   "groupId": 20417
+  },
+  {
+   "label": "巨歩",
+   "groupId": 20418
+  },
+  {
+   "label": "アプローチ",
+   "groupId": 20419
+  },
+  {
+   "label": "戦略家",
+   "groupId": 20420
+  },
+  {
+   "label": "卓越する走り",
+   "groupId": 20421
+  },
+  {
+   "label": "もう一踏ん張り",
+   "groupId": 20422
+  },
+  {
+   "label": "サンタアニタパークレース場○",
+   "groupId": 20423
+  },
+  {
+   "label": "デルマーレース場○",
+   "groupId": 20424
+  },
+  {
+   "label": "急旋回",
+   "groupId": 20427
+  },
+  {
+   "label": "猛プッシュ",
+   "groupId": 20428
+  },
+  {
+   "label": "超長距離回復○",
+   "groupId": 20429
+  },
+  {
+   "label": "個性的",
+   "groupId": 20430
+  },
+  {
+   "label": "押せ押せムード",
+   "groupId": 20431
+  },
+  {
+   "label": "阿吽の呼吸",
+   "groupId": 20432
+  },
+  {
+   "label": "実直な走り",
+   "groupId": 20433
+  },
+  {
+   "label": "弾みをつけて",
+   "groupId": 20434
+  },
+  {
+   "label": "勇を奮って",
+   "groupId": 20435
+  },
+  {
+   "label": "大立ち回り",
+   "groupId": 20436
+  },
+  {
+   "label": "流れに任せて",
+   "groupId": 20437
+  },
+  {
+   "label": "輝きを放って",
+   "groupId": 20438
+  },
+  {
+   "label": "息抜き上手",
+   "groupId": 20439
+  },
+  {
+   "label": "憂いなし",
+   "groupId": 20441
+  },
+  {
+   "label": "影より速く",
+   "groupId": 20443
+  },
+  {
+   "label": "追尾",
+   "groupId": 20444
+  },
+  {
+   "label": "いざ我が道へ！",
+   "groupId": 20446
+  },
+  {
+   "label": "奮い立つ心",
+   "groupId": 20447
+  },
+  {
+   "label": "筆に任せて",
+   "groupId": 20448
+  },
+  {
+   "label": "ポイントマン",
+   "groupId": 20449
+  },
+  {
+   "label": "ダブルアクセル",
+   "groupId": 20450
+  },
+  {
+   "label": "存在感",
+   "groupId": 20451
+  },
+  {
+   "label": "潮目を掴んで",
+   "groupId": 20452
+  },
+  {
+   "label": "華麗な踏み込み",
+   "groupId": 20453
+  },
+  {
+   "label": "先導者",
+   "groupId": 20454
+  },
+  {
+   "label": "奥の手",
+   "groupId": 20455
+  },
+  {
+   "label": "勝負勘",
+   "groupId": 20456
+  },
+  {
+   "label": "ただその先へ",
+   "groupId": 20457
+  },
+  {
+   "label": "連綿",
+   "groupId": 20462
+  },
+  {
+   "label": "広がる景色",
+   "groupId": 20463
+  },
+  {
+   "label": "私の足取り",
+   "groupId": 20464
+  },
+  {
+   "label": "砂塵を越えて",
+   "groupId": 20466
+  },
+  {
+   "label": "ここが狙い目",
+   "groupId": 20467
+  },
+  {
+   "label": "元気バクハツ",
+   "groupId": 20468
+  },
+  {
+   "label": "立ち合い",
+   "groupId": 20469
+  },
+  {
+   "label": "突き抜ける走り",
+   "groupId": 20470
+  },
+  {
+   "label": "気勢を上げて",
+   "groupId": 20471
+  },
+  {
+   "label": "怯むことなく",
+   "groupId": 20472
+  },
+  {
+   "label": "如才なし",
+   "groupId": 20473
+  },
+  {
+   "label": "直感力",
+   "groupId": 20474
+  },
+  {
+   "label": "主導権",
+   "groupId": 20475
+  },
+  {
+   "label": "死力を尽くして",
+   "groupId": 20476
+  },
+  {
+   "label": "狼煙を上げて",
+   "groupId": 20477
+  },
+  {
+   "label": "勝利の糸口",
+   "groupId": 20478
+  },
+  {
+   "label": "遊び心",
+   "groupId": 20479
+  },
+  {
+   "label": "規格外",
+   "groupId": 20480
+  },
+  {
+   "label": "弧を描いて",
+   "groupId": 20481
+  },
+  {
+   "label": "軌道に乗って",
+   "groupId": 20482
+  },
+  {
+   "label": "直情",
+   "groupId": 20489
+  },
+  {
+   "label": "静寂を裂いて",
+   "groupId": 20491
+  },
+  {
+   "label": "誠実な一歩",
+   "groupId": 20492
+  },
+  {
+   "label": "閃脚気鋭・序",
+   "groupId": 20494
+  },
+  {
+   "label": "アオハル点火・速",
+   "groupId": 21001
+  },
+  {
+   "label": "アオハル点火・体",
+   "groupId": 21002
+  },
+  {
+   "label": "アオハル点火・力",
+   "groupId": 21003
+  },
+  {
+   "label": "アオハル点火・根",
+   "groupId": 21004
+  },
+  {
+   "label": "アオハル点火・賢",
+   "groupId": 21005
+  },
+  {
+   "label": "綺羅星",
+   "groupId": 21006
+  },
+  {
+   "label": "夢の途中",
+   "groupId": 21007
+  },
+  {
+   "label": "レースの真髄・速",
+   "groupId": 21009
+  },
+  {
+   "label": "レースの真髄・体",
+   "groupId": 21010
+  },
+  {
+   "label": "レースの真髄・力",
+   "groupId": 21011
+  },
+  {
+   "label": "レースの真髄・根",
+   "groupId": 21012
+  },
+  {
+   "label": "レースの真髄・賢",
+   "groupId": 21013
+  },
+  {
+   "label": "レースの真髄・心",
+   "groupId": 21014
+  },
+  {
+   "label": "前だけ見据えて",
+   "groupId": 21008
+  },
+  {
+   "label": "陽の加護",
+   "groupId": 21026
+  },
+  {
+   "label": "海の加護",
+   "groupId": 21027
+  },
+  {
+   "label": "地の加護",
+   "groupId": 21028
+  },
+  {
+   "label": "想いを背負って",
+   "groupId": 21029
+  },
+  {
+   "label": "バーニングソウル",
+   "groupId": 21030
+  },
+  {
+   "label": "いつまでも健やかに",
+   "groupId": 21032
+  },
+  {
+   "label": "夢の再生方法",
+   "groupId": 21034
+  },
+  {
+   "label": "時代を変える者",
+   "groupId": 21035
+  },
+  {
+   "label": "あるがままに",
+   "groupId": 21036
+  },
+  {
+   "label": "アメリカンドリーム",
+   "groupId": 21038
+  },
+  {
+   "label": "彼方の呼び声",
+   "groupId": 21040
+  },
+  {
+   "label": "アスリート魂",
+   "groupId": 21031
+  },
+  {
+   "label": "食の極意",
+   "groupId": 21033
+  },
+  {
+   "label": "本気で休んで、もう一度",
+   "groupId": 21037
+  },
+  {
+   "label": "恩返し、召し上がれ",
+   "groupId": 21039
+  },
+  {
+   "label": "レースの真髄・速＋",
+   "groupId": 21014
+  },
+  {
+   "label": "レースの真髄・体＋",
+   "groupId": 21015
+  },
+  {
+   "label": "レースの真髄・力＋",
+   "groupId": 21016
+  },
+  {
+   "label": "レースの真髄・根＋",
+   "groupId": 21017
+  },
+  {
+   "label": "レースの真髄・賢＋",
+   "groupId": 21018
+  },
+  {
+   "label": "レースの真髄・心＋",
+   "groupId": 21019
+  },
+  {
+   "label": "アオハル点火・速＋",
+   "groupId": 21021
+  },
+  {
+   "label": "アオハル点火・体＋",
+   "groupId": 21022
+  },
+  {
+   "label": "アオハル点火・力＋",
+   "groupId": 21023
+  },
+  {
+   "label": "アオハル点火・根＋",
+   "groupId": 21024
+  },
+  {
+   "label": "アオハル点火・賢＋",
+   "groupId": 21025
+  },
+  {
+   "label": "フェブラリーS",
+   "groupId": 10001
+  },
+  {
+   "label": "高松宮記念",
+   "groupId": 10002
+  },
+  {
+   "label": "大阪杯",
+   "groupId": 10003
+  },
+  {
+   "label": "桜花賞",
+   "groupId": 10004
+  },
+  {
+   "label": "皐月賞",
+   "groupId": 10005
+  },
+  {
+   "label": "天皇賞（春）",
+   "groupId": 10006
+  },
+  {
+   "label": "NHKマイルC",
+   "groupId": 10007
+  },
+  {
+   "label": "ヴィクトリアマイル",
+   "groupId": 10008
+  },
+  {
+   "label": "オークス",
+   "groupId": 10009
+  },
+  {
+   "label": "日本ダービー",
+   "groupId": 10010
+  },
+  {
+   "label": "安田記念",
+   "groupId": 10011
+  },
+  {
+   "label": "宝塚記念",
+   "groupId": 10012
+  },
+  {
+   "label": "スプリンターズS",
+   "groupId": 10013
+  },
+  {
+   "label": "秋華賞",
+   "groupId": 10014
+  },
+  {
+   "label": "菊花賞",
+   "groupId": 10015
+  },
+  {
+   "label": "天皇賞（秋）",
+   "groupId": 10016
+  },
+  {
+   "label": "エリザベス女王杯",
+   "groupId": 10017
+  },
+  {
+   "label": "マイルCS",
+   "groupId": 10018
+  },
+  {
+   "label": "ジャパンC",
+   "groupId": 10019
+  },
+  {
+   "label": "チャンピオンズC",
+   "groupId": 10020
+  },
+  {
+   "label": "阪神JF",
+   "groupId": 10021
+  },
+  {
+   "label": "朝日杯FS",
+   "groupId": 10022
+  },
+  {
+   "label": "有馬記念",
+   "groupId": 10023
+  },
+  {
+   "label": "ホープフルS",
+   "groupId": 10024
+  },
+  {
+   "label": "帝王賞",
+   "groupId": 10025
+  },
+  {
+   "label": "JDダービー",
+   "groupId": 10026
+  },
+  {
+   "label": "JBCLクラシック",
+   "groupId": 10027
+  },
+  {
+   "label": "JBCスプリント",
+   "groupId": 10028
+  },
+  {
+   "label": "JBCクラシック",
+   "groupId": 10029
+  },
+  {
+   "label": "東京大賞典",
+   "groupId": 10030
+  },
+  {
+   "label": "マイルCS南部杯",
+   "groupId": 10031
+  },
+  {
+   "label": "かしわ記念",
+   "groupId": 10032
+  },
+  {
+   "label": "全日本ジュニア優駿",
+   "groupId": 10033
+  },
+  {
+   "label": "川崎記念",
+   "groupId": 10034
+  },
+  {
+   "label": "凱旋門賞",
+   "groupId": 10035
+  },
+  {
+   "label": "BC・サンタアニタパーク",
+   "groupId": 10036
+  },
+  {
+   "label": "BC・デルマー",
+   "groupId": 10037
+  },
+  {
+   "label": "URAシナリオ",
+   "groupId": 30001
+  },
+  {
+   "label": "アオハル杯シナリオ",
+   "groupId": 30002
+  },
+  {
+   "label": "クライマックスシナリオ",
+   "groupId": 30003
+  },
+  {
+   "label": "グランドライブシナリオ",
+   "groupId": 30004
+  },
+  {
+   "label": "グランドマスターズシナリオ",
+   "groupId": 30005
+  },
+  {
+   "label": "L'Arcシナリオ",
+   "groupId": 30006
+  },
+  {
+   "label": "L'Arc・海外洋芝適性",
+   "groupId": 30007
+  },
+  {
+   "label": "L'Arc・ロンシャン適性",
+   "groupId": 30008
+  },
+  {
+   "label": "L'Arc・生活リズム",
+   "groupId": 30009
+  },
+  {
+   "label": "L'Arc・栄養管理",
+   "groupId": 30010
+  },
+  {
+   "label": "L'Arc・フランス語力",
+   "groupId": 30011
+  },
+  {
+   "label": "L'Arc・海外遠征",
+   "groupId": 30012
+  },
+  {
+   "label": "L'Arc・強心臓",
+   "groupId": 30013
+  },
+  {
+   "label": "L'Arc・精神力",
+   "groupId": 30014
+  },
+  {
+   "label": "L'Arcの希望",
+   "groupId": 30015
+  },
+  {
+   "label": "凱旋門賞連覇の夢",
+   "groupId": 30016
+  },
+  {
+   "label": "U.A.F.シナリオ・スフィア",
+   "groupId": 30017
+  },
+  {
+   "label": "U.A.F.シナリオ・ファイト",
+   "groupId": 30018
+  },
+  {
+   "label": "U.A.F.シナリオ・フリー",
+   "groupId": 30019
+  },
+  {
+   "label": "豊食祭シナリオ・にんじん",
+   "groupId": 30020
+  },
+  {
+   "label": "豊食祭シナリオ・にんにく",
+   "groupId": 30021
+  },
+  {
+   "label": "豊食祭シナリオ・じゃがいも",
+   "groupId": 30022
+  },
+  {
+   "label": "豊食祭シナリオ・唐辛子",
+   "groupId": 30023
+  },
+  {
+   "label": "豊食祭シナリオ・いちご",
+   "groupId": 30024
+  },
+  {
+   "label": "メカウマ娘シナリオ・SPD",
+   "groupId": 30025
+  },
+  {
+   "label": "メカウマ娘シナリオ・STM",
+   "groupId": 30026
+  },
+  {
+   "label": "メカウマ娘シナリオ・POW",
+   "groupId": 30027
+  },
+  {
+   "label": "メカウマ娘シナリオ・GUTS",
+   "groupId": 30028
+  },
+  {
+   "label": "メカウマ娘シナリオ・WIT",
+   "groupId": 30029
+  },
+  {
+   "label": "Legendsシナリオ",
+   "groupId": 30030
+  },
+  {
+   "label": "無人島シナリオ",
+   "groupId": 30031
+  },
+  {
+   "label": "温泉郷シナリオ",
+   "groupId": 30032
+  },
+  {
+   "label": "Dreamsシナリオ",
+   "groupId": 30033
+  },
+  {
+   "label": "トレセン軒シナリオ",
+   "groupId": 30034
+  },
+  {
+   "label": "駿大祭シナリオ",
+   "groupId": 30035
+  },
+  {
+   "label": "芝の遺伝子",
+   "groupId": 50001
+  },
+  {
+   "label": "ダートの遺伝子",
+   "groupId": 50002
+  },
+  {
+   "label": "短距離の遺伝子",
+   "groupId": 50003
+  },
+  {
+   "label": "マイルの遺伝子",
+   "groupId": 50004
+  },
+  {
+   "label": "中距離の遺伝子",
+   "groupId": 50005
+  },
+  {
+   "label": "長距離の遺伝子",
+   "groupId": 50006
+  },
+  {
+   "label": "逃げの遺伝子",
+   "groupId": 50007
+  },
+  {
+   "label": "先行の遺伝子",
+   "groupId": 50008
+  },
+  {
+   "label": "差しの遺伝子",
+   "groupId": 50009
+  },
+  {
+   "label": "追込の遺伝子",
+   "groupId": 50010
+  },
+  {
+   "label": "スピードの目覚め",
+   "groupId": 50011
+  },
+  {
+   "label": "スタミナの目覚め",
+   "groupId": 50012
+  },
+  {
+   "label": "パワーの目覚め",
+   "groupId": 50013
+  },
+  {
+   "label": "根性の目覚め",
+   "groupId": 50014
+  },
+  {
+   "label": "賢さの目覚め",
+   "groupId": 50015
+  },
+  {
+   "label": "右回りの目覚め",
+   "groupId": 50016
+  },
+  {
+   "label": "左回りの目覚め",
+   "groupId": 50017
+  },
+  {
+   "label": "春の目覚め",
+   "groupId": 50018
+  },
+  {
+   "label": "夏の目覚め",
+   "groupId": 50019
+  },
+  {
+   "label": "秋の目覚め",
+   "groupId": 50020
+  },
+  {
+   "label": "冬の目覚め",
+   "groupId": 50021
+  },
+  {
+   "label": "連戦連勝",
+   "groupId": 50022
+  },
+  {
+   "label": "東の雄",
+   "groupId": 50023
+  },
+  {
+   "label": "西の雄",
+   "groupId": 50024
+  },
+  {
+   "label": "旅人",
+   "groupId": 50025
+  },
+  {
+   "label": "全階級制覇",
+   "groupId": 50026
+  },
+  {
+   "label": "パーフェクトクラウン",
+   "groupId": 50027
+  },
+  {
+   "label": "パーフェクトティアラ",
+   "groupId": 50028
+  },
+  {
+   "label": "新聞屋さん",
+   "groupId": 50029
+  },
+  {
+   "label": "一年の計は",
+   "groupId": 50030
+  },
+  {
+   "label": "SSS",
+   "groupId": 50031
+  },
+  {
+   "label": "SMS",
+   "groupId": 50032
+  },
+  {
+   "label": "S2000",
+   "groupId": 50033
+  },
+  {
+   "label": "星に願いを",
+   "groupId": 50034
+  },
+  {
+   "label": "ジュエリー",
+   "groupId": 50035
+  },
+  {
+   "label": "お嬢様",
+   "groupId": 50036
+  },
+  {
+   "label": "太陽系",
+   "groupId": 50037
+  },
+  {
+   "label": "ノーブレーキ",
+   "groupId": 50038
+  },
+  {
+   "label": "ビュービュー",
+   "groupId": 50039
+  },
+  {
+   "label": "ピカピカ",
+   "groupId": 50040
+  },
+  {
+   "label": "出たとこ勝負",
+   "groupId": 50041
+  },
+  {
+   "label": "山娘",
+   "groupId": 50042
+  },
+  {
+   "label": "全天候型",
+   "groupId": 50043
+  },
+  {
+   "label": "企画上手",
+   "groupId": 50044
+  },
+  {
+   "label": "策略家",
+   "groupId": 50045
+  },
+  {
+   "label": "ウマ娘よ大志を抱け",
+   "groupId": 50046
+  },
+  {
+   "label": "大肺活量",
+   "groupId": 50047
+  },
+  {
+   "label": "東奔西走",
+   "groupId": 50048
+  },
+  {
+   "label": "想いの継ぎ手",
+   "groupId": 50049
+  },
+  {
+   "label": "甲斐性なし",
+   "groupId": 50050
+  },
+  {
+   "label": "健闘",
+   "groupId": 50051
+  },
+  {
+   "label": "叩き良化型",
+   "groupId": 50052
+  },
+  {
+   "label": "二刀流",
+   "groupId": 50053
+  },
+  {
+   "label": "諦めない心",
+   "groupId": 50054
+  },
+  {
+   "label": "信頼の証",
+   "groupId": 50055
+  },
+  {
+   "label": "自由自在",
+   "groupId": 50056
+  },
+  {
+   "label": "SMILE",
+   "groupId": 50057
+  },
+  {
+   "label": "リフレッシュ",
+   "groupId": 50058
+  },
+  {
+   "label": "バランス重視",
+   "groupId": 50059
+  },
+  {
+   "label": "反骨精神",
+   "groupId": 50060
+  },
+  {
+   "label": "ジャックポット",
+   "groupId": 50061
+  }
+ ]
+}
