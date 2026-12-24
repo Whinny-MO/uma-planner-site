@@ -410,19 +410,26 @@ details.sub>.tier{margin-top:6px}
 .pdba-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px;margin-top:10px}
 .pdba-checks{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px}
 .pdba-checks label{display:inline-flex;align-items:center;gap:4px;font-weight:700}
-.pdba-checks input{width:auto;margin:0}
+.pdba-checks input{width:16px;height:16px;margin:0;flex:none}
 .pdba-ms{border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;background:#fff;display:grid;gap:8px}
-.pdba-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.pdba-chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-soft);color:var(--green-dd);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:700}
-.pdba-chip button{border:none;background:none;cursor:pointer;color:inherit;font-size:12px;padding:0 4px;line-height:1}
-.pdba-mslist{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.pdba-chips{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;height:30px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:thin}
+.pdba-chip{display:inline-flex;align-items:center;gap:4px;background:var(--green-soft);color:var(--green-dd);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px;font-weight:700;flex:none;white-space:nowrap}
+.pdba-chip button{border:none;background:none;cursor:pointer;color:inherit;font-size:12px;padding:2px 6px;line-height:1}
+.pdba-mslist{max-height:220px;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
 .pdba-mshead{font-weight:800;font-size:12.5px;color:var(--muted);margin:6px 0 2px}
 .pdba-tier{font-size:10.5px;font-weight:800;border-radius:999px;padding:1px 7px;flex:none}
 .pdba-tier-top{background:#ffedb0;color:var(--gold-ink)}
 .pdba-tier-high{background:var(--green-soft);color:var(--green-dd)}
 .pdba-tier-norm{background:var(--pink-soft);color:var(--muted)}
-.pdba-mslist label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:2px 0;cursor:pointer}
-.pdba-mslist input{width:auto;margin:0;flex:none}
+.pdba-mslist label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;padding:5px 0;cursor:pointer}
+.pdba-mslist input{width:16px;height:16px;margin:0;flex:none}
+@media (max-width:600px){
+  .pdba-row{grid-template-columns:78px 1fr auto;grid-template-areas:"pick pick pick" "star type del";row-gap:8px}
+  .pdba-row>.pdba-pick{grid-area:pick}
+  .pdba-row>label{grid-area:star}
+  .pdba-row>div:not(.pdba-pick){grid-area:type}
+  .pdba-row>.pdba-del{grid-area:del}
+}
 .covline{background:#f1f9e8;border-radius:10px;padding:6px 10px}
 .facrow .chip b{color:var(--ink);font-variant-numeric:tabular-nums}
 .guide{display:grid;gap:8px}
@@ -1756,7 +1763,7 @@ function pdbAdvSetPri(fac){
     }
   }
   PDBA.msPri=list;
-  const el=$("#pdbaMsList");if(el)el.innerHTML=pdbAdvMsListHtml();
+  const el=$("#pdbaMsList");if(el){const st=el.scrollTop;el.innerHTML=pdbAdvMsListHtml();el.scrollTop=st}
 }
 // 白因子のうちスキル由来のもの（G1=10001-10037、シナリオ=30001-30035、遺伝子・目覚め・称号=50001-50061 を除く）
 function pdbAdvMsWhites(){
@@ -1870,10 +1877,13 @@ function pdbAdvRender(){
   const box=$("#pdbaBox");if(!box)return;
   const wrap=box.closest(".pdba");if(!wrap)return;
   const inEl=$("#pdbaIn"),inVal=inEl?inEl.value:"";
+  const listEl=$("#pdbaMsList"),listTop=listEl?listEl.scrollTop:0,winY=window.scrollY;
   const tmp=document.createElement("div");tmp.innerHTML=pureDbAdvHtml();
   const nd=tmp.firstElementChild;
   wrap.replaceWith(nd);
   if(inVal){const ni=$("#pdbaIn");if(ni)ni.value=inVal}
+  const nl=$("#pdbaMsList");if(nl)nl.scrollTop=listTop;
+  if(window.scrollY!==winY)window.scrollTo(0,winY);
 }
 function pdbAdvBuild(){
   const blocks=[];
@@ -2966,7 +2976,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=3fa065a39c",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=6d18a0ad06",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
