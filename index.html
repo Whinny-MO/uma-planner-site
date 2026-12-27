@@ -783,7 +783,7 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
   <button type="button" class="bnav-i" data-bnav="verify" aria-current="false"><span class="bic" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>サポカ検証</button>
 </div></nav>
 
-<script src="engine/umasim.js?v=8392a84883"></script>
+<script src="engine/umasim.js?v=71b7fcd658"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
@@ -830,7 +830,7 @@ const ICONS={
   forward:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h10"/><path d="M10 6l6 6-6 6"/><path d="M19 5v14"/></svg>',
   other:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg>'
 };
-const DEFAULT_S={must:1.0,rec:0.5,opt:0.2,samples:8,ftOn:true,ftGain:1.0,ftCoef:0.1,conserveMargin:0,slBase:35,posExtra:{逃げ:17,先行:17,差し:17,追込:17},mustPct:70,recPct:40,floor:.1,passSpdOnly:true,safe105:false,randAccelSafe:true,lotteryOut:true,posStyle:true,frontStrict:true,witBoost:true,refire:true,facNorm:35,inhEvo:true,hintOwn:5,hintInh:5,hintGold:1,spCond:"通常",ver:6};
+const DEFAULT_S={must:1.0,rec:0.5,opt:0.2,samples:8,ftOn:true,ftGain:1.0,ftCoef:0.1,conserveMargin:0,slBase:20,posExtra:{逃げ:17,先行:17,差し:17,追込:17},mustPct:70,recPct:40,floor:.1,passSpdOnly:true,safe105:false,randAccelSafe:true,lotteryOut:true,posStyle:true,frontStrict:true,witBoost:true,refire:true,facNorm:35,inhEvo:true,hintOwn:5,hintInh:5,hintGold:1,spCond:"通常",ver:7};
 const DEFAULT_STATE={field:{popularity:null,post:null,counts:null},ev:"チャンミ",courseId:"10606",scenario:null,ground:"良",weather:"晴",season:"春",charaId:null,style:"差し",apt:null,
   stats:{spd:1800,sta:1200,pow:1400,gut:1000,wit:1300},mood:"絶好調",spBudget:3000,deck:[null,null,null,null,null,null],inherit:[]};
 
@@ -851,6 +851,8 @@ if(S.mustPct==null){S.mustPct=70;S.recPct=40;S.floor=.1;LS.set("umaplan2.setting
 if(S.spCond==null){S.spCond=S.kiremono?"切れ者":"通常";delete S.kiremono;LS.set("umaplan2.settings",S)}
 if((S.ver||0)<6){S.hintOwn=5;S.hintInh=5;S.hintGold=1;S.ver=6;LS.set("umaplan2.settings",S)}
 if((S.ver||0)<5){S.slBase=DEFAULT_S.slBase;S.posExtra=Object.assign({},DEFAULT_S.posExtra);S.ver=5;LS.set("umaplan2.settings",S)}
+// リード確保の基準値の初期値を公開仕様の20に変更。旧初期値（35）のままの人だけ20にし、カスタム値は残す
+if((S.ver||0)<7){if(S.slBase===35)S.slBase=20;S.ver=7;LS.set("umaplan2.settings",S)}
 S=Object.assign({},DEFAULT_S,S);
 let st=Object.assign(structuredClone(DEFAULT_STATE),LS.get("umaplan2.state",{}));
 // 目標ステータスが以前の初期値のままなら、新しい初期値にする
@@ -3197,7 +3199,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=55096c301d",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=27e091478b",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);

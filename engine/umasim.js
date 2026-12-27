@@ -45,9 +45,18 @@
   // 位置取りの目安：脚質の並び（逃げ→先行→差し→追込）で、自分が何番手あたりにいるかを幅で持つ
   const TRACK_ID = { "111": 10101, "112": 10201, "113": 10103, "114": 10104, "115": 10105, "116": 10202, "117": 10203 };
   const DEFAULT_OTHERS = { 逃げ: 2, 先行: 3, 差し: 2, 追込: 1 };
-  // リード確保（区間11〜15）：KuromiAK「Race Mechanics」記載の係数。1回あたりの消費の基準値は式が非公開のため設定値（secureLeadBase）
+  // リード確保（区間11〜15）：KuromiAK「Race Mechanics」記載の係数。1回あたりの消費は 20 × 脚質係数 × 距離係数 で、
+  // 同資料に式が公開されていることを2026-12-27の比較調査で確認した。設定 secureLeadBase の初期値はこの20
   const SL_STYLE_HP = [1.0, 0.8, 0.8, 0];
   const slDistCoef = (D) => (D < 1401 ? 0.3 : D < 1801 ? 0.3 : D < 2101 ? 0.5 : D < 2201 ? 0.8 : D < 2401 ? 1.0 : D < 2601 ? 1.1 : 1.2);
+  // スタミナ勝負：基礎スタミナ＋スキル補正が1200を超え、最高スパート速度に到達すると、以後ゴールまで目標速度にバフが乗る（同資料）。
+  // 距離係数は資料間で差がある（転載表は2601m未満1.2／以上1.5）。ここでは公開実装 mee1080/umasim の値（未満1.5／以上1.8）を採用した。
+  // ランダム係数は詳細が非公開で、mee1080 も「詳細不明のため無視」としており、本エンジンでも掛けない（=1として扱う）
+  const slbDistCoef = (D) => (D < 2101 ? 0 : D < 2201 ? 0.5 : D < 2401 ? 1.0 : D < 2601 ? 1.5 : 1.8);
+  // 脚色十分：基礎パワー＋スキル補正が1200を超えると、ラストスパート開始時に加速ボーナスを短時間得る（同資料）。
+  // 係数表・持続時間の距離補正・活動係数は mee1080/umasim の実装値。活動係数は掛かり0.8、位置取り争い0.98、それ以外1.0
+  const CP_ACCEL_COEF = [[1.0, 1.0, 1.0, 1.0], [0.7, 0.8, 0.9, 0.9], [0.75, 0.7, 0.875, 1.0], [0.7, 0.75, 0.86, 0.9]]; // [脚質][短・マイル・中・長]
+  const CP_TIME_COEF = { 短: 0.45, マイル: 1.0, 中: 0.875, 長: 0.8 }; // 持続時間（基礎3秒）への距離区分ごとの倍率
   // 2秒ごとに20%で発動、発動後は2秒＋待ち1秒のあいだ判定なし → 判定1回あたりの期待発動数
   const SL_PER_CHECK = 0.2 / (1 + 0.2 * 1.5);
   // 持久力温存：完走に要る体力の1.035〜1.04倍を残そうとする（同資料）。中央値を使う
@@ -514,6 +523,14 @@
     const spurtMax = (lateBase + 0.01 * V0) * 1.05 + Math.sqrt(500 * st.spd) * distSpd * 0.002 + Math.pow(450 * st.gut, 0.597) * 0.0001;
     const vMin = 0.85 * V0 + Math.sqrt(200 * st.gut) * 0.001;
     const rate = (v, late) => (20 * Math.pow(v - V0 + 12, 2)) / 144 * ctx.hpCoef * (late ? gutsCoef : 1);
+    // スタミナ勝負・脚色十分は、パッシブ（常時発動のステータス上昇）を反映したあとのステータスで判定する
+    const slbSpeed = st.sta > 1200 ? Math.sqrt(st.sta - 1200) * 0.0085 * slbDistCoef(D) : 0;
+    let slbOn = false;
+    // 脚色十分の活動係数：掛かりが確定している扱いなら0.8、位置取り争いが起きる条件なら0.98、それ以外は1.0
+    const cpAct = ctx.opts.rushed === "always" ? 0.8 : ctx.comp.spot ? 0.98 : 1.0;
+    const cpAccel = st.pow > 1200 ? Math.sqrt((st.pow - 1200) * 130) * 0.001 * CP_ACCEL_COEF[style][["短", "マイル", "中", "長"].indexOf(distCat(D))] * cpAct : 0;
+    const cpDur = 3 * (CP_TIME_COEF[distCat(D)] ?? 1);
+    let cpStart = null;
 
     let pos = 0, v = 3, hp = maxHP, t = 0, spurtV = null, startDash = true;
     let hpAtLate = null, needFull = null;
@@ -550,7 +567,7 @@
     const spotDur = ctx.comp.spot ? Math.pow(700 * st.gut, 0.5) * 0.012 : 0;
     const spotV = Math.pow(500 * st.gut, 0.6) * 0.0001;
     let spotT0 = null, spotHp = 0;
-    // リード確保：区間11〜15のあいだ、期待発動回数×1回の消費を距離に応じて均等に差し引く（速度の上乗せは式が非公開のため入れない）
+    // リード確保：区間11〜15のあいだ、期待発動回数×1回の消費を距離に応じて均等に差し引く（速度の上乗せは入れない）
     const slA = (D * 10) / 24, slB = (D * 15) / 24;
     const slBase = ctx.comp.lead ? (ctx.opts.secureLeadBase || 0) * SL_STYLE_HP[style] * slDistCoef(D) : 0;
     let slHp = 0, slN = 0;
@@ -566,6 +583,8 @@
         spurtV = decideSpurt();
         hpAtLate = hp;
         needFull = (rate(spurtMax, true) * Math.max(0, D - pos - 60)) / spurtMax;
+        // 脚色十分はラストスパート開始の瞬間から効く
+        if (cpAccel > 0 && cpStart === null) cpStart = t;
       }
       // スキル発動
       for (const s of timed) {
@@ -600,6 +619,11 @@
       target += tgtSkill;
       const inSpot = spotDur > 0 && pos >= 150 && pos < (D * 8) / 24 && (spotT0 === null || t - spotT0 < spotDur);
       if (inSpot) { if (spotT0 === null) spotT0 = t; target += spotV; }
+      // スタミナ勝負：全力スパートで最高速度に届いたら、以後ゴールまで目標速度にバフを上乗せする（届いた判定は全開スパートと同じ）
+      if (slbSpeed > 0 && phase >= 2) {
+        if (!slbOn && spurtV >= spurtMax - 1e-6 && v >= spurtMax - 0.01) slbOn = true;
+        if (slbOn) target += slbSpeed;
+      }
       // 全開スパート：全力スパート中に最高速度へ届いた瞬間から、最高速度を少しずつ上げ続ける（坂やデバフによる減速は判定から除く）
       if (ctx.ft.on && phase >= 2 && hp > 0) {
         if (ftStart === null && spurtV >= spurtMax - 1e-6 && v >= spurtMax - 0.01) ftStart = pos;
@@ -614,7 +638,7 @@
       if (startDash && v >= 0.85 * V0) startDash = false;
       let a;
       if (v < target) {
-        const aN = (slope > 0 ? accUp : accBase) * STRAT_ACCEL[style][Math.min(phase, 2)] + accSkill;
+        const aN = (slope > 0 ? accUp : accBase) * STRAT_ACCEL[style][Math.min(phase, 2)] + accSkill + (cpStart !== null && t < cpStart + cpDur ? cpAccel : 0);
         a = aN + (startDash ? 24 : 0);
         let vn = v + a * DT;
         // スタートダッシュは0.85×基準速度に届いた時点で終わる。刻みの途中で届いたら、残りの時間は通常の加速にする
@@ -666,6 +690,7 @@
     const finish = t - over / Math.max(v, 1);
     return { time: finish, maxHP, hpLeft: hp, minHp, spurt: spurtV, spurtMax, finalSpeed: v, hpAtLate, needFull, fullSpurt: spurtV >= spurtMax - 1e-6 && hp > 0,
       rushedChance: rushedChance(st.wit), courseMod: ctx.courseMod, ftStart, ftGain: ftExtra,
+      slbOn, slbSpeed, cpAccel, cpStart, cpDur,
       conserveAt, conserveShort: conserveWorst, conserveGap: -conserveRaw,
       lateStart: ctx.phaseIv[2][0], reachPos, reachT, spotHp, secureLeadHp: slHp, secureLeadN: slN, comp: ctx.comp };
   }
