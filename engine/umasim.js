@@ -131,16 +131,34 @@
     if (pp == null || ctx.opts.posMode !== "style" || !STYLE_KEYS.test(key)) return pp;
     return pp > 0 ? 1 : 0;
   }
-  // 賢さ1200超えのスキル強化（5周年）：固有・金・進化の「速度を上げる」「前に出る」効果が賢さに応じて上がる。
-  // 正確な式は非公開のため、有志の平均値（1400で+4.2%前後、1600で+16.8%前後、1600より上は伸びが緩やか）を折れ線で近似した推定値。
-  // 賢さは表示値（1200超えの半減前）を使う。
-  const witSkillBoost = (wit) => {
-    if (!(wit > 1200)) return 0;
-    if (wit <= 1400) return (wit - 1200) * 0.00021;
-    if (wit <= 1600) return 0.042 + (wit - 1400) * 0.00063;
-    return 0.168 + (wit - 1600) * 0.0001;
+  // 賢さ1200超えのスキル強化（5周年）：固有・金・進化の「目標速度アップ」「前に出る（減速あり）」効果が賢さに応じて上がる。
+  // 式と倍率表は mee1080/umasim の実装（race/data/constants.kt の calcBaseWisdomSkillBuff と styleWisdomSkillBuffData、
+  // race/calc2/RaceState.kt の InvokedSkill）に合わせた。基礎値は賢さの区間ごとに刻みで増える折れ線で、
+  // それに脚質×フェーズ（発動した瞬間のフェーズ）別の倍率を掛ける。
+  // 基礎値の計算に使う賢さは、表示値（1200超えの半減前）にやる気補正を掛け、パッシブの賢さ上昇を加えた値（mee1080 の calcWisdom）。
+  const WIT_BOOST_FACTOR = [
+    [0.26, 0.23, 0.19, 0.16], // 逃げ：フェーズ0〜3
+    [0.21, 0.21, 0.21, 0.21], // 先行
+    [0.19, 0.18, 0.23, 0.24], // 差し
+    [0.15, 0.17, 0.25, 0.27], // 追込
+  ];
+  // mee1080 の Kotlin 実装は整数割り算で刻みを作る（20刻み、最後の区間だけ100刻み）。Math.floor で同じ刻みに揃える
+  const calcBaseWisdomSkillBuff = (wisdom) => {
+    let result = 0;
+    if (wisdom <= 1220) return result;
+    result += Math.floor((Math.min(wisdom, 1401) - 1201) / 20) * 0.02;
+    if (wisdom <= 1420) return result;
+    result += Math.floor((Math.min(wisdom, 1601) - 1401) / 20) * 0.06;
+    if (wisdom <= 1620) return result;
+    result += Math.floor((Math.min(wisdom, 2001) - 1601) / 20) * 0.01;
+    if (wisdom <= 2100) return result;
+    result += Math.floor((Math.min(wisdom, 3101) - 2001) / 100) * 0.01;
+    return result;
   };
-  const WIT_BOOST_RARITY = new Set(["unique", "gold", "special"]);
+  const witSkillBoost = (wit, style, phase) => calcBaseWisdomSkillBuff(wit) * WIT_BOOST_FACTOR[style][phase];
+  // mee1080 のレアリティ名（unique / evo / rare）との対応：evo は本エンジンの special、rare は gold。
+  // 継承固有は mee1080 では unique として扱われるため inherited も含める
+  const WIT_BOOST_RARITY = new Set(["unique", "gold", "special", "inherited"]);
   const rushedChance = (wit) => Math.min(1, Math.pow(6.5 / Math.log10(0.1 * wit + 1), 2) / 100);
   const RUSHED_EXPECTED_SEC = 3 * 0.55 + 6 * 0.45 * 0.55 + 9 * 0.45 * 0.45 * 0.55 + 12 * 0.45 * 0.45 * 0.45;
 
@@ -216,7 +234,9 @@
       field: input.field || null, mood: uma.mood || "絶好調",
       pos: positionModel(style, input.field),
       // 掛かり・下り坂加速は「期待値」で織り込む（options.rushed: "expected" | "none" | "always"）
-      witBoost: (input.options && input.options.witBoost === false) ? 0 : witSkillBoost(raw.wit),
+      // 賢さスキル強化の基礎値に使う賢さ：表示値×やる気補正。パッシブの賢さ上昇は run() で加える（mee1080 の calcWisdom）
+      witForBoost: raw.wit * mood,
+      witBoostOff: !!(input.options && input.options.witBoost === false),
       opts: Object.assign({ rushed: "expected", downhill: true, witNoise: true, conserveMargin: 0, secureLeadBase: 0, posExtra: null }, input.options || {}),
       // 位置取り争い（逃げのみ）：ほかに逃げがいれば起きる扱い。リード確保：後ろにいるべき脚質がいれば起きうる
       comp: (() => {
@@ -503,16 +523,19 @@
     const st = { ...ctx.stats };
     // 常時発動（ステータス上昇）のスキルを先に反映
     const timed = [];
+    let passiveWit = 0;
     for (const pl of plans) {
       if (pl.passive) {
         for (const e of pl.effects) {
           const v = e.value / 10000;
           if (e.target === 1) st.spd += v; else if (e.target === 2) st.sta += v; else if (e.target === 3) st.pow += v;
-          else if (e.target === 4) st.gut += v; else if (e.target === 5) st.wit += v;
-          else if (e.target === 32) { st.spd += v; st.sta += v; st.pow += v; st.gut += v; st.wit += v; } // 全ステータス
+          else if (e.target === 4) st.gut += v; else if (e.target === 5) { st.wit += v; passiveWit += v; }
+          else if (e.target === 32) { st.spd += v; st.sta += v; st.pow += v; st.gut += v; st.wit += v; passiveWit += v; } // 全ステータス
         }
       } else timed.push({ ...pl, fired: false });
     }
+    // 賢さスキル強化の基礎値に使う賢さ（mee1080 の calcWisdom：表示値×やる気＋パッシブの賢さ上昇、整数化）
+    const witCalc = Math.trunc(ctx.witForBoost + passiveWit);
     timed.sort((a, b) => a.pos - b.pos);
     const maxHP = 0.8 * STRAT_HP[style] * st.sta + D;
     const distSpd = DIST_SPEED[apt.dist] ?? 1;
@@ -592,17 +615,20 @@
         if (s.fired || pos < s.pos) continue;
         s.fired = true;
         for (const e of s.effects) {
-          let val = e.value / 10000;
-          if (s.wb && ctx.witBoost && val > 0 && (e.target === 27 || e.target === 21 || e.target === 22)) val *= 1 + ctx.witBoost;
+          const val = e.value / 10000;
+          // 賢さスキル強化：倍率は発動した瞬間のフェーズで決まり、効果中はその値で固定される（mee1080 は発動時に OperatingSkill へ値を保持する）。
+          // 対象は目標速度アップ（27）と「前に出る（減速あり）」（22）の持続分のみで、22 の発動直後の現在速度への上乗せ分と
+          // 現在速度アップ（21）には掛からない（mee1080 の InvokedSkill が speedWithDecel の即時加算と currentSpeed を強化対象外にしているため）
+          const wb = s.wb && !ctx.witBoostOff && val > 0 && (e.target === 27 || e.target === 22) ? witSkillBoost(witCalc, style, phase) : 0;
           if (e.target === 9) {
             // 「持久力をすごく使ってしまうことがある」型の大きな消費は、良い方の結果で評価する
             if (val > -0.5) { hp = Math.min(maxHP, hp + maxHP * val); if (phase >= 2) spurtV = decideSpurt(); }
           }
-          else if (e.target === 27) active.push({ kind: "target", val, end: t + s.dur });
+          else if (e.target === 27) active.push({ kind: "target", val: val * (1 + wb), end: t + s.dur });
           else if (e.target === 31) active.push({ kind: "accel", val, end: t + s.dur });
           // 「前に出る」系：効果時間中は現在速度ごと押し上げる。21 は終了時に上乗せ分を戻し、22 は自然に減速させる
           else if (e.target === 21) { v += val; active.push({ kind: "target", val, end: t + s.dur }); active.push({ kind: "current", val, end: t + s.dur }); }
-          else if (e.target === 22) { v += val; active.push({ kind: "target", val, end: t + s.dur }); }
+          else if (e.target === 22) { v += val; active.push({ kind: "target", val: val * (1 + wb), end: t + s.dur }); }
           else if (e.target === 48) active.push({ kind: "nobi", val, end: t + s.dur });
         }
       }
