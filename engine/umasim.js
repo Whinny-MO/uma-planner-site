@@ -2,6 +2,9 @@
  * umasim.js — 1人走行のレース計算エンジン（獲得バ身の試算用）
  *
  * 他のウマ娘がいない状態で1人だけ走らせ、スキルあり／なしのゴール到達時間の差をバ身（1バ身=2.5m）に換算する。
+ * 終盤のスパートは、実ゲームの抽選方式（速度と開始位置の候補を予測タイム順に並べ、賢さに依存する確率で順に受諾する）を、
+ * 候補ごとの走行結果を確率で重み付けする決定論の期待値で近似する（候補の構築は実ゲームの再構築コード GlobalSim の retail_spurt 準拠）。
+ * 終盤途中で回復したときの再抽選は扱わない。
  * 計算式はコミュニティで解析・公開されているレース仕様をもとにした近似で、次の要素は扱わない：
  *   位置取り・ポジションキープ・掛かり・ブロック・追い比べ・賢さによる速度の揺らぎ・コースの補正ステータス。
  * 順位や他のウマ娘との距離が条件のスキルは「条件を満たした」とみなして計算する。
@@ -518,7 +521,11 @@
   }
 
   /* ---------- 走行計算 ---------- */
-  function run(ctx, plans) {
+  // 1回分の決定論の走行。force が {speed, startPos} のときは、終盤に入ってから startPos までは終盤の基準速度で巡航し、
+  // startPos で speed のスパートに入る（抽選モデルの候補ラン用）。force が null のときは従来どおり decideSpurt で決める。
+  // resume に発見ランの終盤入口スナップショットを渡すと、そこから走り直す（入口より前の走行は候補間で共通なので、
+  // 状態を丸ごと引き継ぐことで結果を変えずに候補ランのコストを終盤分だけにする）
+  function runSingle(ctx, plans, force, resume) {
     const { D, V0, style, apt } = ctx;
     const st = { ...ctx.stats };
     // 常時発動（ステータス上昇）のスキルを先に反映
@@ -557,6 +564,10 @@
 
     let pos = 0, v = 3, hp = maxHP, t = 0, spurtV = null, startDash = true;
     let hpAtLate = null, needFull = null;
+    // 抽選モデルの候補ラン用：未発動のスパート指定と、終盤入口の記録（候補の構築に使う）
+    let pendingSpurt = null, spurtEntry = null, latePos = null;
+    // 発見ランで終盤入口に差しかかったときの状態の控え（候補ランがここから再開する）
+    let snapshot = null;
     // 全開スパート（仮モデル）の状態
     let ftStart = null, ftExtra = 0;
     // 持久力温存：中盤のあいだ2秒ごとに「残りを全力スパートで走り切れるか」を判定し、足りなければ発生とみなす
@@ -603,14 +614,46 @@
     let reachPos = null, reachT = null, lateT0 = null;
     const slopeAt = (p) => { for (const [a, b, g] of ctx.ups) if (p >= a && p < b) return g; for (const [a, b, g] of ctx.downs) if (p >= a && p < b) return g; return 0; };
 
+    // 候補ラン：終盤入口の状態を引き継ぐ。終盤より前で変わる状態はここにあるものが全てで、
+    // 終盤以降でしか変わらない状態（スパート・全開・スタミナ勝負・脚色十分・到達地点など）は初期値のまま始まる。
+    // timed は発動済みフラグと発動位置が書き換わるので候補ごとに複写し、active は要素が書き換わらないので配列だけ複写する
+    if (resume) {
+      pos = resume.pos; v = resume.v; hp = resume.hp; t = resume.t; startDash = resume.startDash;
+      minHp = resume.minHp; consumed = resume.consumed; nextCheck = resume.nextCheck;
+      rushT0 = resume.rushT0; spotT0 = resume.spotT0; spotHp = resume.spotHp; slHp = resume.slHp; slN = resume.slN;
+      timed.length = 0;
+      for (const p of resume.timed) timed.push({ ...p });
+      active.length = 0;
+      for (const a of resume.active) active.push(a);
+      checks.length = 0;
+      for (const c of resume.checks) checks.push(c);
+    }
+
     let guard = 0;
     while (pos < D && guard++ < 200000) {
       const phase = pos < ctx.phaseIv[0][1] ? 0 : pos < ctx.phaseIv[1][1] ? 1 : pos < ctx.phaseIv[2][1] ? 2 : 3;
       if (phase >= 2 && spurtV === null) {
-        spurtV = decideSpurt();
+        // 候補ラン再開用に、入口の手前（この刻みの処理をする前）の状態を控える。再開側は checks を読みだけに使う
+        if (!resume && !snapshot) snapshot = { pos, v, hp, t, startDash, minHp, consumed, nextCheck, rushT0, spotT0, spotHp, slHp, slN, checks, timed: timed.map((p) => ({ ...p })), active: active.slice() };
         hpAtLate = hp;
+        latePos = pos;
         needFull = (rate(spurtMax, true) * Math.max(0, D - pos - 60)) / spurtMax;
-        // 脚色十分はラストスパート開始の瞬間から効く
+        if (force) {
+          // 候補ラン：開始位置までは終盤の基準速度で巡航する
+          spurtV = lateBase;
+          spurtEntry = force.speed;
+          pendingSpurt = force;
+        } else {
+          spurtV = decideSpurt();
+          spurtEntry = spurtV;
+          // 脚色十分はラストスパート開始の瞬間から効く
+          if (cpAccel > 0 && cpStart === null) cpStart = t;
+        }
+      }
+      // 候補ラン：スパート開始位置に届いたら指定速度のスパートに入る（脚色十分もこの瞬間から効く）
+      if (pendingSpurt && pos >= pendingSpurt.startPos) {
+        spurtV = pendingSpurt.speed;
+        pendingSpurt = null;
         if (cpAccel > 0 && cpStart === null) cpStart = t;
       }
       // スキル発動
@@ -626,7 +669,8 @@
           const wb = s.wb && !ctx.witBoostOff && val > 0 && (e.target === 27 || e.target === 22) ? witSkillBoost(witCalc, style, phase) : 0;
           if (e.target === 9) {
             // 「持久力をすごく使ってしまうことがある」型の大きな消費は、良い方の結果で評価する
-            if (val > -0.5) { hp = Math.min(maxHP, hp + maxHP * val); if (phase >= 2) spurtV = decideSpurt(); }
+            // 候補ランでは回復してもスパートを決め直さない（実ゲームにある再抽選は未実装：既知の残ギャップ）
+            if (val > -0.5) { hp = Math.min(maxHP, hp + maxHP * val); if (phase >= 2 && !force) spurtV = decideSpurt(); }
           }
           else if (e.target === 27) active.push({ kind: "target", val: val * (1 + wb), end: t + s.dur });
           else if (e.target === 31) active.push({ kind: "accel", val, end: t + s.dur });
@@ -696,7 +740,7 @@
       consumed += use;
       if (phase >= 2 && lateT0 === null) lateT0 = t;
       // 終盤：ラストスパートの目標速度に届いた地点（加速スキルの効き具合の目安）
-      if (phase >= 2 && reachPos === null && spurtV !== null && v >= spurtV - 0.01) { reachPos = pos; reachT = t - lateT0; }
+      if (phase >= 2 && reachPos === null && spurtV !== null && !pendingSpurt && v >= spurtV - 0.01) { reachPos = pos; reachT = t - lateT0; }
       if (phase >= 2 && consumedAtLate === null) consumedAtLate = consumed;
       // 中盤（位置取り調整が起きる区間）のあいだ、2秒ごとに判定点を記録（判定そのものは走行後にまとめて行う）
       // 位置取り調整（＝持久力温存の判定）は中盤の後半（区間11以降）だけで起きる
@@ -722,7 +766,88 @@
       rushedChance: rushedChance(st.wit), courseMod: ctx.courseMod, ftStart, ftGain: ftExtra,
       slbOn, slbSpeed, cpAccel, cpStart, cpDur,
       conserveAt, conserveShort: conserveWorst, conserveGap: -conserveRaw,
-      lateStart: ctx.phaseIv[2][0], reachPos, reachT, spotHp, secureLeadHp: slHp, secureLeadN: slN, comp: ctx.comp };
+      lateStart: ctx.phaseIv[2][0], reachPos, reachT, spotHp, secureLeadHp: slHp, secureLeadN: slN, comp: ctx.comp,
+      // 抽選モデルの候補構築に使う終盤入口の状態と、その入口からの再開用スナップショット（公開の run() では取り除く）
+      probe: { latePos, spurtEntry, lateBase, spurtMax, gutsCoef, wit: st.wit, hpAtLate, snapshot } };
+  }
+
+  /* ---------- 終盤スパートの抽選モデル ---------- */
+  // 実ゲームでは終盤の入口で、スパート速度と開始位置の組である候補を予測タイム順に並べ、
+  // 確率 p = (15 + 0.05×賢さ)% で先頭から順に受諾判定する（最後の候補が残りの確率を引き受ける）。
+  // 候補の構築は実ゲームの再構築コード（GlobalSim の retail_spurt.rs の choose）に準拠する：
+  //   残り距離 = (距離 − 終盤入口の位置) − 60（buffer）。各速度（最高スパート速度から 0.1 m/s 刻みで終盤の基準速度まで）について、
+  //   スプリント距離 sd を残り距離から 30m ずつ減らしながら、巡航分とスプリント分の体力消費の合計が残り体力に収まり、
+  //   かつ開始位置がゴール手前 100m より前（latest_from_goal）になる最大の sd を取る。
+  //   開始位置 = (距離 − 60) − sd、予測タイム = (残り − sd) / 基準速度 + sd / 速度。
+  // mee1080 の候補グリッドには、基準速度を下回る速度から始まり予測タイムが最速化して確率を吸収する人工物候補があるため採用しない。
+  // 全力スパートに届く場合と、どの候補も買えない（巡航のみ）場合は抽選自体が起きない。
+  // 戻り値：確率の累積が 99.9% に達した所で打ち切り、切り捨て分を最後の保持候補に寄せた候補列（重みの合計は1）。候補がなければ null
+  function spurtPlan(ctx, probe) {
+    const D = ctx.D;
+    const remain = Math.max(0, (D - probe.latePos) - 60);
+    const hp = probe.hpAtLate;
+    const { lateBase, spurtMax } = probe;
+    const rateLate = (v) => (20 * Math.pow(v - ctx.V0 + 12, 2)) / 144 * ctx.hpCoef * probe.gutsCoef;
+    const baseCost = rateLate(lateBase); // 巡航速度での1秒あたりの体力消費
+    const latest = D - 100;
+    const candidate = (speed) => {
+      const cost = rateLate(speed);
+      for (let sd = remain; sd > 0; sd -= 30) {
+        const slowTime = (remain - sd) / lateBase;
+        const fastTime = sd / speed;
+        const start = (D - 60) - sd;
+        if (hp >= slowTime * baseCost + fastTime * cost && start < latest) return { speed, startPos: start, pred: slowTime + fastTime };
+      }
+      return null;
+    };
+    const cands = [];
+    const lower = Math.min(lateBase, spurtMax);
+    let speed = spurtMax;
+    for (let i = 0; i < 101; i++) {
+      const c = candidate(speed);
+      if (c) cands.push(c);
+      speed -= 0.1;
+      if (speed <= lower) break;
+    }
+    if (!cands.length) return null;
+    cands.sort((a, b) => a.pred - b.pred);
+    const p = Math.min(1, (15 + 0.05 * probe.wit) / 100);
+    const out = [];
+    let cum = 0;
+    for (let i = 0; i < cands.length; i++) {
+      const last = i === cands.length - 1;
+      const w = last ? 1 - cum : Math.pow(1 - p, i) * p;
+      if (last || cum + w >= 0.999) { out.push({ speed: cands[i].speed, startPos: cands[i].startPos, w: 1 - cum }); break; }
+      out.push({ speed: cands[i].speed, startPos: cands[i].startPos, w });
+      cum += w;
+    }
+    return out;
+  }
+
+  // 公開の走行計算：まず従来の決定論で1回走らせ（発見ラン）、終盤入口の状態から抽選の候補を構築する。
+  // 候補がある場合は候補ごとに走らせ、ゴールタイム・最終速度・スパート速度を確率重みで平均した期待値を返す。
+  // 速度と開始位置を別々に平均すると実在しない「速くて早い」候補が合成されてしまうため、必ず候補の組のまま走らせる。
+  // 体力や温存判定などの他の返り値は発見ランのものを使う（従来の判定系を変えない）
+  function run(ctx, plans) {
+    const disc = runSingle(ctx, plans, null);
+    const probe = disc.probe;
+    const out = { ...disc };
+    delete out.probe;
+    if (!probe || probe.spurtEntry == null || probe.spurtEntry >= disc.spurtMax - 1e-9) return out; // 全力スパート：抽選なし
+    const plan = spurtPlan(ctx, probe);
+    if (!plan) return out; // 買える候補なし：巡航のみ
+    const snap = probe.snapshot || null;
+    let time = 0, finalSpeed = 0, spurt = 0;
+    for (const c of plan) {
+      const r = runSingle(ctx, plans, c, snap);
+      time += c.w * r.time;
+      finalSpeed += c.w * r.finalSpeed;
+      spurt += c.w * r.spurt;
+    }
+    out.time = time;
+    out.finalSpeed = finalSpeed;
+    out.spurt = spurt;
+    return out;
   }
 
   /* ---------- 公開関数 ---------- */
