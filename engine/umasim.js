@@ -563,7 +563,11 @@
     // （公開資料に閾値の式がないため、位置取り調整に使う分は conserveMargin（最大HPに対する割合）で上乗せする）
     let nextCheck = 0, consumed = 0, consumedAtLate = null;
     const checks = [];
-    const ftBaseAcc = 0.068 * (accBase * STRAT_ACCEL[style][2]) / (D / 1000) * 1.5;
+    // 全開スパート加速度：しらす丼シミュレーター ver.5.0 配布スプレッドシート本体の実装（sim1/sim2 の M120、ver.5.1 でも同一）
+    //   = 0.068 × 終盤加速度 ÷ (コース全長/1000)^1.5
+    // 1.5 は距離比への指数であり、紹介記事の文字列「0.068*終盤加速度/(コース全長/1000)*1.5」（×1.5 と読める）とは異なる。
+    // 終盤加速度は db!AI33 ＝ accBase × 脚質の終盤加速係数に相当する
+    const ftBaseAcc = 0.068 * (accBase * STRAT_ACCEL[style][2]) / Math.pow(D / 1000, 1.5);
     const active = []; // {kind, val, end}
     let minHp = maxHP;
     const decideSpurt = () => {
