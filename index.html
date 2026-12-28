@@ -465,6 +465,7 @@ button.gopt{font:inherit;text-align:left;cursor:pointer;color:var(--ink);width:1
 .crv{margin-left:auto;flex:0 0 auto;text-align:right;display:grid;line-height:1.1}.crv b{font-size:16px}.crv small{font-size:10.5px;color:var(--muted)}
 .esttag{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;line-height:1;padding:3px 6px;border-radius:999px;background:#e7a51b;color:#fff;vertical-align:middle}
 .esttag.gt{background:var(--muted)}
+.esttag.prov{background:#2e7d4f}
 .hambtn{flex:0 0 auto;width:44px;height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.18);color:#fff;font:inherit;padding:0;display:grid;place-items:center;cursor:pointer}
 .hambtn[aria-expanded="true"]{background:#fff;color:var(--green-d)}
 @media (max-width:440px){.appbar p{display:none}.appbar .in>div:nth-of-type(2){min-width:0}.appbar h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
@@ -860,7 +861,7 @@ if(JSON.stringify(st.stats)===JSON.stringify({spd:1200,sta:1000,pow:1100,gut:600
 const persist=()=>{LS.set("umaplan2.state",st);renderTabProgress()};
 // 設定を保存して、プランを計算し直す印を付ける
 // 速報版（推定データ）と、予備の取得元（GameTora）で補ったものの目印
-const estTag=o=>o&&o.est?'<span class="esttag">推定</span>':o&&o.source==="GameTora"?'<span class="esttag gt">GT</span>':"";
+const estTag=o=>o&&o.est?'<span class="esttag">推定</span>':o&&o.source==="GameTora"?'<span class="esttag gt">GT</span>':o&&o.provisional?'<span class="esttag prov">Pre</span>':"";
 const saveS=()=>{LS.set("umaplan2.settings",S);planDirty=true};
 // 説明文（.ex）は普段は隠し、左上メニューの「説明の表示・非表示」で切り替える（設定に保存、再計算は不要）
 function applyEx(){document.body.classList.toggle("hideEx",!S.showEx);const b=document.querySelector('[data-hm="ex"]');if(b)b.setAttribute("aria-pressed",S.showEx?"true":"false");const s=document.getElementById("hmExState");if(s)s.textContent=S.showEx?"表示中":"非表示"}
@@ -2899,6 +2900,8 @@ function renderSheet(p){
   const todos=[];
   const estUsed=[p.ch,...p.deckCards].filter(x=>x&&x.est).map(x=>x.title+x.name);
   if(estUsed.length)todos.push(["warn",`速報版の推定データを使っています（${estUsed.map(esc).join("・")}）。正式なデータが入ると結果が変わることがあります`,"",""]);
+  const provUsed=[p.ch,...p.deckCards].filter(x=>x&&x.provisional).map(x=>x.title+x.name);
+  if(provUsed.length)todos.push(["warn",`Preデータを使っています（${provUsed.map(esc).join("・")}）。一部の項目が未反映で、正式なデータが入ると内容が変わることがあります`,"",""]);
   if(!p.deckCards.length)todos.push(["ng","デッキが未設定です","デッキを選ぶ","step:deck"]);
   if(!ok)todos.push(["ng",`スタミナが約${Math.round(m.deficit)}足りません（持久力温存が起きる）`,"回復スキルを確保",d.guide.length?"guide":"design"]);
   else if(!okNo)todos.push(["warn","回復スキルを取れば持久力温存を避けられます","取る回復を確認","loadout"]);
@@ -3199,7 +3202,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=a2b49ab987",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=03066800e2",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
