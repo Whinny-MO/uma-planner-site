@@ -2204,11 +2204,18 @@ function summarize(p,d){
   const facV=tierVal;
   // 因子化の段階：このプランでいちばん伸びる白因子スキルを基準に、70%以上＝超優先、40%以上＝優先、それ未満で0.1バ身以上＝通常。
   // 持久力温存の回避に必要な回復は、伸びに関係なく超優先
+  // 各段階の上限に漏れた分は下の段階へ繰り下げて表示する（通常の上限を超えた分だけを切る）
   // 「取らない」に指定したスキルは因子化の候補から外す（周回デッキ案・カバー判定・チーム比較・ウマ娘DB検索にも反映される）
   const inhW=d.reps.filter(x=>x.route.kind==="inh"&&x.r.ok&&pinOf(x.s.id)!=="never"&&(x.conserveNeed||facV(x)>=0.1)&&!(S.passSpdOnly&&x.statPassive)&&!(S.lotteryOut&&isLottery(x.s))).sort((q,r)=>(r.conserveNeed-q.conserveNeed)||facV(r)-facV(q));
   const facBest=Math.max(0,...inhW.filter(x=>!x.conserveNeed).map(facV));
   const facTier=x=>x.conserveNeed||facV(x)>=facBest*0.7?"top":facV(x)>=facBest*0.4?"high":"norm";
-  const fac={top:inhW.filter(x=>facTier(x)==="top").slice(0,15),high:inhW.filter(x=>facTier(x)==="high").slice(0,20),norm:inhW.filter(x=>facTier(x)==="norm").slice(0,facNormCap()),best:facBest};
+  // 上限に漏れた分は下の段階へ繰り下げる（超優先→優先→通常）。通常の上限を超えた分だけを切る
+  const fac={top:[],high:[],norm:[],best:facBest};
+  {let carry=[];
+   for(const [tier,cap] of [["top",15],["high",20],["norm",facNormCap()]]){
+     const pool=carry.concat(inhW.filter(x=>facTier(x)===tier)).sort((q,r)=>(r.conserveNeed-q.conserveNeed)||facV(r)-facV(q));
+     fac[tier]=pool.slice(0,cap);carry=pool.slice(cap);
+   }}
   return{dbTol,dbSet,noHeal,withOwn,deficit,deficitNoHeal,deficitRush,unit,rushChance:withOwn.rushedChance,accelOwn,accelInh,accel,cands,recIds,sel,red,blue,fac,farm:farmDeck(fac),healPlans};
 }
 
@@ -2892,7 +2899,7 @@ function renderSheet(p){
       <p class="hint ex">デッキ案に入らなかったカードのうち、因子化したいスキルのヒントを2種類以上持つものです（入れ替え候補）。</p>
       <div class="deck farm">${farm.others.map(c=>`<div class="slot"><div class="top"><span class="type" style="background:${typeColor(c.sp.type)}">${esc(c.sp.rarity)} ${esc(c.sp.type)}</span><span class="hint" style="margin-left:auto">${c.g.size}種類</span></div><div><span class="t" style="font-size:11.5px;color:var(--muted);display:block">${esc(c.sp.title)}</span><b>${esc(c.sp.name)}</b></div><div class="chips">${[...c.g].sort((a,b)=>farm.w(b)-farm.w(a)).map(g=>`<span class="chip${farm.w(g)===3?" gold":""}">${esc(farm.name(g))}</span>`).join("")}</div></div>`).join("")}</div>
     </details>`:""}`:'<p class="hint">因子化したいスキルがないため、デッキ案はありません。</p>';
-  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
+  const facHtml=`<p class="hint ex">デッキ・固有・初期/覚醒スキル・シナリオ・選んだイベントでは取れず、白因子で継承したい白スキルです（数字は期待バ身。手持ちのスキルと合わせて走らせたときに増える分）。${S.passSpdOnly?"スピード以外のステータスを上げるパッシブは除いています。":""}段階は、このプランでいちばん伸びるスキル（${m.fac.best.toFixed(2)}バ身）を基準に、70%以上（${(m.fac.best*0.7).toFixed(2)}バ身以上）＝超優先（最大15件）、40%以上（${(m.fac.best*0.4).toFixed(2)}バ身以上）＝優先（最大20件）、それ未満で0.1バ身以上＝通常（最大${facNormCap()}件、設定で変更可）。各段階の上限を超えたスキルは、下の段階に繰り下げて表示します。持久力温存の回避に必要な回復は超優先です。「イベ」の印は、育成ウマ娘の育成イベントでもヒントが出る可能性があるスキルです（イベントが必ず起きるとは限らないため、候補には残しています。印に触れると、イベント名と選択肢が出ます）。</p>${pinBar(L)}${covLine(fcov)}${facRow("超優先","ft-top",m.fac.top,15)}${facRow("優先","ft-high",m.fac.high,20)}${facRow("通常","ft-norm",m.fac.norm,facNormCap())}${pureDbBox(m.fac,m.sel)}`;
   // ---- やること（問題があるところへ案内する）と、見出しの要約 ----
   const pinMiss=!!(L.pinMissing&&L.pinMissing.length);
   const nMust=d.reps.filter(x=>x.tier==="must").length,nRec=d.reps.filter(x=>x.tier==="rec").length;
@@ -3202,7 +3209,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=931ef75f25",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=29298127bc",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
