@@ -42,6 +42,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1{font-weight:800;font-size:21px;line-height:1.2;margin:0;text-shadow:0 2px 0 var(--green-d),0 4px 8px rgba(60,110,20,.25);text-wrap:balance}
 .appbar p{margin:0;font-size:12px;opacity:.95}
 .banner{margin:12px 0 0;padding:8px 12px;border-radius:12px;background:#fff;border:2px dashed var(--line);font-size:12px;color:var(--muted)}
+.closebar{background:linear-gradient(180deg,var(--gold1),var(--gold2));color:var(--gold-ink);border-bottom:3px solid #d9a92b;font-size:13.5px;font-weight:700;line-height:1.55}
+.closebar .in{padding-block:10px}
+.closebar a{color:var(--gold-ink);font-weight:800;text-decoration:underline;text-underline-offset:2px}
 .linkbtn{font:inherit;font-size:12px;font-weight:800;color:var(--green-d);background:none;border:0;padding:4px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .cllist{overflow-y:auto;display:grid;gap:8px;min-height:0}
 .cllist summary{font-weight:800;cursor:pointer;padding:6px 0}
@@ -543,6 +546,7 @@ body[data-step="farm"] nav.tabs,body[data-step="team"] nav.tabs,body[data-step="
   <button type="button" class="hmenu-i" data-hm="settings">設定</button>
   <button type="button" class="hmenu-i" data-hm="ex" aria-pressed="false">説明の表示・非表示<span class="hm-state" id="hmExState"></span></button>
 </div></header>
+<div class="closebar"><div class="in">UMA PLANNER のデータ更新は終了しました。今後の因子要件・必要SPの確認には、<a href="https://uma-checker.pages.dev" target="_blank" rel="noopener">UmaChecker（因子要件チェッカー）</a>の利用をおすすめします。</div></div>
 
 <div class="in">
   <div class="banner" id="dataBanner">データを読み込み中です…</div>
@@ -3209,7 +3213,7 @@ function renderAll(){renderRace();renderUma();renderDeck();renderSaved()}
 /* ---------- 起動 ---------- */
 (async()=>{
   try{
-    const res=await fetch("data/planner-data.json?v=29298127bc",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
+    const res=await fetch("data/planner-data.json?v=b63c064a05",{cache:"no-cache"});if(!res.ok)throw new Error("HTTP "+res.status);
     D=await res.json();
     NON_INH=new Set(((D.rules&&D.rules.nonInheritable)||[]).map(x=>String(x.id)));
     SCN=((D.scenarios&&D.scenarios.scenarios)||[]);
